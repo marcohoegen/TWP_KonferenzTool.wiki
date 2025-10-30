@@ -10,7 +10,7 @@
 
 ### 1. Projektübersicht
 - [1.1 Projektbeschreibung](01_Projektbeschreibung.md)  
-  _Ziele, Anwendungsfall, Hauptfunktionen, Zielgruppe_  
+  _Ziele, Anwendungsfall, Hauptfunktionen_  
 - [1.2 Projektorganisation](02_Projektorganisation.md)  
   _Teamstruktur, Rollen, Kommunikationswege, Aufgabenverteilung_  
 - [1.3 Projektplan & Meilensteine](03_Projektplan.md)  
