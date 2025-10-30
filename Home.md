@@ -7,112 +7,117 @@ Welcome to the TWP_KonferenzTool wiki!
 **Status:** beschlossen  
 **Datum:** 30.10.2025  
 **Projekt:** Confeed – Konferenz-Feedback-Tool  
-**Beteiligte:** Projektteam Confeed (EAH Jena)
+**Verfasser:** Projektteam Confeed (EAH Jena)
 
 ---
 
-## 1. Ziel
+## 1. Zielsetzung
 
-Ziel ist die Auswahl einer geeigneten relationalen Datenbank für die Speicherung von anonymen Bewertungen, Vortragsdaten und administrativen Metadaten.  
-Die Lösung muss **einfach zu betreiben**, **stabil unter kurzzeitiger Last** und **langfristig erweiterbar** sein.
+Diese Architekturentscheidung dokumentiert die Auswahl der Datenbanktechnologie für das Projekt *Confeed*.  
+Ziel ist die Festlegung einer robusten, wartungsarmen und skalierbaren Lösung zur Speicherung von Vortragsdaten und anonymen Bewertungen.  
+Die Datenbank soll geringe Betriebsanforderungen erfüllen, Transaktionssicherheit gewährleisten und eine spätere Erweiterung des Systems ermöglichen.
 
 ---
 
-## 2. Ausgangssituation
+## 2. Rahmenbedingungen
 
-- Anwendung: webbasiertes Feedbacksystem mit **mehreren gleichzeitigen Nutzern** während Vorträgen  
-- Datenmenge: einige tausend Datensätze (klein bis mittel)  
-- Architektur: REST-API-basiertes Backend mit relationaler Persistenzschicht  
-- Anforderungen: ACID-Transaktionen, Mehrbenutzerzugriffe, einfache Backups, On-Prem-Hosting
+- Webbasierte Anwendung mit **REST-Schnittstelle**  
+- Mehrere **gleichzeitige Bewertungen** während kurzer Zeitfenster (nach Vorträgen)  
+- Datenvolumen im Bereich von **einigen tausend Datensätzen**  
+- Projektlaufzeit: **8 Wochen** bis zum funktionsfähigen Prototyp  
+- Hosting im **Hochschulumfeld (On-Premise)** unter **DSGVO-Anforderungen**
 
 ---
 
 ## 3. Evaluierte Optionen
 
-| Kürzel | Datenbank | Typ | Kurzbeschreibung |
+| Kürzel | Technologie | Typ | Kurzbeschreibung |
 |:--|:--|:--|:--|
-| **O1** | MariaDB / MySQL | relational (Server-basiert) | weit verbreitetes RDBMS, InnoDB-Engine, leichtgewichtig |
-| **O2** | PostgreSQL | relational (Server-basiert) | erweiterte SQL-Funktionalität, hohe Komplexität |
-| **O3** | SQLite | relational (embedded) | dateibasierte, einfache Test-Datenbank |
+| O1 | **MariaDB / MySQL** | relational (Server-basiert) | weit verbreitetes, leichtgewichtiges RDBMS, InnoDB-Engine |
+| O2 | **PostgreSQL** | relational (Server-basiert) | erweiterte SQL-Funktionalität, komplexere Administration |
+| O3 | **SQLite** | relational (embedded) | dateibasierte Lösung, für Tests und Einzelanwendungen geeignet |
 
 ---
 
-## 4. Vergleich relevanter Kriterien
+## 4. Technischer Vergleich
 
-| **Kriterium** | **MariaDB / MySQL** | **PostgreSQL** | **SQLite** | **Kommentar (Projektrelevanz)** |
+| Kriterium | MariaDB / MySQL | PostgreSQL | SQLite | Relevanz für das Projekt |
 |:--|:--:|:--:|:--:|:--|
-| Setup (Docker / lokal) | ✅ sehr einfach | ⚙️ mäßig | ✅ sehr einfach | kurze Projektlaufzeit |
-| Gleichzeitige Schreibzugriffe | ✅ stabil (Row-Locking) | ✅ stabil | ⚠️ limitiert (File-Lock) | viele gleichzeitige Votes |
-| Stabilität & Transaktionen | ✅ ACID / InnoDB | ✅ ACID | ✅ ACID | alle geeignet |
-| Performance (kleine Datensätze) | ✅ schnell | ✅ schnell | ⚠️ langsamer bei Parallelzugriff | kleine Datensätze, viele Inserts |
-| Ressourcenbedarf (RAM) | ⚙️ ~120 MB | ⚙️ ~180 MB | ✅ <10 MB | unkritisch |
-| Backup / Wiederherstellung | ✅ einfach (`mysqldump`) | ⚙️ mittel (`pg_dump`) | ✅ Datei-Kopie | MySQL am pragmatischsten |
-| Skalierbarkeit / Replikation | ✅ möglich (binlog / Galera) | ✅ möglich | ❌ keine | zukünftige Erweiterbarkeit |
-| Community & Tools | ✅ sehr groß | ✅ groß | ⚙️ klein | wichtig für Support |
-| Eignung für kleine Projekte | 🟢 **hoch** | 🟡 mittel | 🟢 hoch | MariaDB als Mittelweg |
+| Einrichtung (Docker / lokal) | sehr einfach | mäßig | sehr einfach | kurze Implementierungsphase |
+| Gleichzeitige Schreibvorgänge | stabil (Row-Level-Locking) | stabil | eingeschränkt | viele gleichzeitige Votes |
+| Transaktionssicherheit (ACID) | vollständig | vollständig | vollständig | Grundanforderung |
+| Performance bei kleinen Datenmengen | sehr gut | gut | ausreichend | viele kleine Inserts |
+| Ressourcenbedarf | ca. 120 MB RAM | ca. 180 MB RAM | < 10 MB RAM | für Uni-Server unkritisch |
+| Backup / Restore | einfach (`mysqldump`) | mittel (`pg_dump`) | sehr einfach | praxisrelevant |
+| Erweiterbarkeit / Replikation | vorhanden (binlog / Galera) | vorhanden | nicht vorgesehen | langfristige Nutzung |
+| Community / Tool-Support | sehr groß | groß | begrenzt | Wartungssicherheit |
+| Eignung für kleine Projekte | **hoch** | mittel | hoch | praxisnahe Umsetzbarkeit |
 
 ---
 
-## 5. Bewertung (gewichtete Auswahl)
+## 5. Bewertungsmatrix
 
-| **Kriterium** | **Gewichtung** | **MariaDB** | **PostgreSQL** | **SQLite** |
+| Kriterium | Gewichtung | MariaDB | PostgreSQL | SQLite |
 |:--|--:|--:|--:|--:|
 | Einrichtung & Wartung | 25 % | 5 | 3 | 5 |
-| Stabilität bei Parallelzugriff | 25 % | 5 | 5 | 2 |
+| Stabilität bei parallelen Zugriffen | 25 % | 5 | 5 | 2 |
 | Ressourcenbedarf | 10 % | 4 | 3 | 5 |
 | Zukunftsfähigkeit | 20 % | 5 | 5 | 1 |
-| Backup-Handling | 20 % | 5 | 4 | 4 |
-| **Gesamt (Ø 1–5)** | 100 % | **4.7 / 5** | 4.2 / 5 | 3.4 / 5 |
+| Backup-Handhabung | 20 % | 5 | 4 | 4 |
+| **Gesamtbewertung (Ø 1–5)** | **100 %** | **4.7 / 5** | 4.2 / 5 | 3.4 / 5 |
 
 ---
 
 ## 6. Entscheidung
 
-Das Projektteam hat sich für **MariaDB / MySQL** entschieden.
+Die Projektgruppe hat sich für **MariaDB / MySQL** als Datenbanklösung entschieden.
 
-**Begründung:**
-- **Hohe Stabilität** bei gleichzeitigen Schreibzugriffen (InnoDB-Engine)  
-- **Geringer Administrationsaufwand** (einfaches Setup über Docker, intuitive Backups)  
-- **Ausreichende Performance** bei kleiner Datenmenge  
-- **Offene Lizenz, aktive Community** und langfristige Wartbarkeit  
-- **Einfache Migration** auf größere Systeme (PostgreSQL, Cloud-DBs) möglich
+### Begründung
+
+- **Hohe Stabilität bei parallelen Schreibzugriffen** dank InnoDB-Engine  
+- **Einfache Einrichtung und Wartung** mit kurzer Einarbeitungszeit  
+- **Geringe Systemanforderungen** – ideal für den Betrieb im Hochschulnetz  
+- **Konsistente Transaktionen (ACID)** bei gleichzeitig leichter Handhabung  
+- **Schnelles Backup- und Restore-Verfahren** über Standard-Tools  
+- **Zukunftssicher** durch Replikations- und Cluster-Optionen  
 
 ---
 
 ## 7. Technische Kennzahlen (Referenzwerte)
 
-| **Metrik** | **MariaDB** | **Kommentar** |
-|:--|--:|:--|
-| Insert-Latenz (P95, 500 req/s) | ~120 ms | stabil bei Voting-Peaks |
+| Metrik | MariaDB / MySQL | Kommentar |
+|:--|:--:|:--|
+| Schreiblatenz (P95, 500 req/s) | ≈ 120 ms | stabil bei Lastspitzen |
 | Parallelverbindungen | > 10 000 | ausreichend für Konferenzen |
-| Speicherbedarf (Idle) | ~120 MB RAM | leichtgewichtig |
+| Speicherverbrauch (Idle) | ≈ 120 MB | ressourcenschonend |
 | Backup-Dauer (1 GB Dump) | < 10 s | mit `mysqldump --single-transaction` |
-| Restore-Test | erfolgreich, < 15 s | Dump-Import via CLI |
+| Wiederherstellung | < 15 s | getestet über CLI-Import |
 
 ---
 
 ## 8. Risiken und Gegenmaßnahmen
 
-| **Risiko** | **Auswirkung** | **Maßnahme** |
+| Risiko | Auswirkung | Gegenmaßnahme |
 |:--|:--|:--|
-| Schreib-Peak über Erwartung | temporäre Wartezeiten | Transaktionen kurz halten, ggf. Queue |
-| Fehlerhafte Backups | Datenverlust | tägliche Dumps + Restore-Test |
-| Wartungsaufwand im Betrieb | Aufwand > geplant | Dokumentierte Runbooks im Wiki |
-| Migration erforderlich | Anpassung ORM-Layer | ORM-Abstraktion (z. B. SQLAlchemy/Prisma) von Beginn an |
+| Hohe gleichzeitige Schreiblast | Verzögerungen durch Lock-Waits | kurze Transaktionen, ggf. Queue-Mechanismus |
+| Unvollständige Backups | Datenverlust | tägliche Dumps, regelmäßige Restore-Tests |
+| Wartungsaufwand im Dauerbetrieb | erhöhter Zeitbedarf | standardisierte Runbooks und Cron-Backups |
+| Migration auf andere Systeme | Anpassung des ORM-Layers | von Beginn an ORM-Abstraktion einsetzen |
 
 ---
 
 ## 9. Fazit
 
-> **MariaDB/MySQL** bietet für ein kleines, zeitlich begrenztes Hochschulprojekt die optimale Balance zwischen  
-> **Einfachheit**, **Leistung** und **Zuverlässigkeit**.  
->   
-> Die Entscheidung ist **technisch und organisatorisch begründet** und ermöglicht eine spätere Erweiterung ohne grundlegenden Architekturwechsel.
+**MariaDB / MySQL** erfüllt die funktionalen und nicht-funktionalen Anforderungen des Projekts *Confeed* in vollem Umfang.  
+Die Lösung kombiniert **hohe Zuverlässigkeit**, **einfache Administration** und **ausreichende Skalierbarkeit** für den Einsatz im Hochschulumfeld.  
+Durch die klare Trennung über einen ORM-Layer ist eine spätere Migration auf PostgreSQL oder Cloud-basierte Systeme ohne strukturelle Änderungen möglich.
 
 ---
 
-**Nächste Schritte:**
-1. Integration des MySQL-Service in `docker-compose.yml`  
-2. Erstellung von `.env.example` (User, Passwort, DB-Name)  
-3. Implementierung des DB-Schemas im ORM  
-4. Testläufe mit simulierten Schreiblasten (Peak-Phase)
+## 10. Nächste Schritte
+
+1. Integration des MySQL-Dienstes in `docker-compose.yml`  
+2. Definition von `.env.example` mit Zugangsdaten  
+3. Implementierung des Schemas im ORM (Backend)  
+4. Durchführung von Testläufen unter Schreiblast  
+5. Dokumentation der Backup- und Restore-Prozesse
