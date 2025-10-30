@@ -126,4 +126,4 @@
 
 ### 📅 Stand
 Letzte Aktualisierung: **30. Oktober 2025**  
-Verantwortlich für Dokumentation: **Marlon Joerns**,**Aya Lkhalidi**
+Verantwortlich für Dokumentation: **Marlon Joerns**, **Aya Lkhalidi**
