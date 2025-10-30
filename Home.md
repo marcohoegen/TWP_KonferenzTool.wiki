@@ -37,13 +37,13 @@
 
 | Nr. | Thema | Status | Kurzbeschreibung |
 |:--|:--|:--|:--|
-| [ADR-001](ADR-001-Datenbank.md) | Datenbanktechnologie | ✅ beschlossen | Auswahl MariaDB/MySQL als relationale Basis |
-| ADR-002 | Backend-Framework | ⏳ in Prüfung | Vergleich FastAPI vs. Flask – REST-API-Implementierung |
-| ADR-003 | Frontend-Technologie | ⏳ in Prüfung | Auswahl React als UI-Framework |
-| ADR-004 | Hosting & Deployment | 🧩 geplant | Docker-Containerisierung, Reverse-Proxy, On-Prem |
-| ADR-005 | Authentifizierung & Anonymität | 🧩 geplant | Token-System, QR-Code, Session-Handling |
-| ADR-006 | Datenexport & Auswertung | 🧩 geplant | CSV/Tabellenexport, Auswertungslogik |
-| ADR-007 | Datenschutz & Sicherheit | 🧩 geplant | DSGVO-Konformität, Log-Handling, Zugriffsschutz |
+| [ADR-001](ADR-001-Datenbank.md) | Datenbanktechnologie | beschlossen | Auswahl MariaDB/MySQL als relationale Basis |
+| ADR-002 | Backend-Framework | in Prüfung | Vergleich FastAPI vs. Flask – REST-API-Implementierung |
+| ADR-003 | Frontend-Technologie | in Prüfung | Auswahl React als UI-Framework |
+| ADR-004 | Hosting & Deployment | geplant | Docker-Containerisierung, Reverse-Proxy, On-Prem |
+| ADR-005 | Authentifizierung & Anonymität | geplant | Token-System, QR-Code, Session-Handling |
+| ADR-006 | Datenexport & Auswertung | geplant | CSV/Tabellenexport, Auswertungslogik |
+| ADR-007 | Datenschutz & Sicherheit | geplant | DSGVO-Konformität, Log-Handling, Zugriffsschutz |
 
 ---
 
@@ -126,4 +126,4 @@
 
 ### 📅 Stand
 Letzte Aktualisierung: **30. Oktober 2025**  
-Verantwortlich für Dokumentation: **Marlon Joerns**
+Verantwortlich für Dokumentation: **Marlon Joerns**,**Aya Lkhalidi**
