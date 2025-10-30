@@ -1,123 +1,129 @@
-Welcome to the TWP_KonferenzTool wiki!
+# 📘 Confeed – Projektdokumentation (EAH Jena)
 
-# Technologie Entscheidung (IN BEARBEITUNG)
-
-# ADR-001: Entscheidung zur Datenbanktechnologie
-
-**Status:** beschlossen  
-**Datum:** 30.10.2025  
-**Projekt:** Confeed – Konferenz-Feedback-Tool  
-**Verfasser:** Projektteam Confeed (EAH Jena)
+> **Projektziel:** Entwicklung eines webbasierten, anonymen Feedback-Tools für Konferenzen (I4CS Kopenhagen 2026).  
+> **Technologie-Stack:** React · Python (FastAPI/Flask) · MariaDB/MySQL · Docker · REST-API  
+> **Team:** Confeed-Projektgruppe, EAH Jena (WiIng Digitale Wirtschaft)
 
 ---
 
-## 1. Zielsetzung
+## 🗂️ Inhaltsverzeichnis
 
-Diese Architekturentscheidung dokumentiert die Auswahl der Datenbanktechnologie für das Projekt *Confeed*.  
-Ziel ist die Festlegung einer robusten, wartungsarmen und skalierbaren Lösung zur Speicherung von Vortragsdaten und anonymen Bewertungen.  
-Die Datenbank soll geringe Betriebsanforderungen erfüllen, Transaktionssicherheit gewährleisten und eine spätere Erweiterung des Systems ermöglichen.
-
----
-
-## 2. Rahmenbedingungen
-
-- Webbasierte Anwendung mit **REST-Schnittstelle**  
-- Mehrere **gleichzeitige Bewertungen** während kurzer Zeitfenster (nach Vorträgen)  
-- Datenvolumen im Bereich von **einigen tausend Datensätzen**  
-- Projektlaufzeit: **8 Wochen** bis zum funktionsfähigen Prototyp  
-- Hosting im **Hochschulumfeld (On-Premise)** unter **DSGVO-Anforderungen**
+### 1. Projektübersicht
+- [1.1 Projektbeschreibung](01_Projektbeschreibung.md)  
+  _Ziele, Anwendungsfall, Hauptfunktionen, Zielgruppe_  
+- [1.2 Projektorganisation](02_Projektorganisation.md)  
+  _Teamstruktur, Rollen, Kommunikationswege, Aufgabenverteilung_  
+- [1.3 Projektplan & Meilensteine](03_Projektplan.md)  
+  _Acht-Wochen-Plan, Aufgabenpakete, Statusübersicht_  
+- [1.4 Anforderungen](04_Anforderungen.md)  
+  _Funktionale & nicht-funktionale Anforderungen, Systemziele_
 
 ---
 
-## 3. Evaluierte Optionen
+### 2. Architektur & Systemdesign
+- [2.1 Systemarchitektur](10_Systemarchitektur.md)  
+  _Gesamtübersicht (Frontend, Backend, Datenbank, API-Kommunikation, Docker)_  
+- [2.2 Datenmodell](11_Datenmodell.md)  
+  _ER-Diagramm, Tabellen, Relationen, Feldbeschreibungen (MySQL)_  
+- [2.3 API-Design](12_API-Design.md)  
+  _REST-Endpunkte, Request-/Response-Schemas, Statuscodes_  
+- [2.4 Schnittstellen](13_Schnittstellen.md)  
+  _Interne und externe Schnittstellen, Authentifizierung, Datenflüsse_
 
-| Kürzel | Technologie | Typ | Kurzbeschreibung |
+---
+
+### 3. Architekturentscheidungen (ADRs)
+> Dokumentation der zentralen Technologieentscheidungen mit Begründung und Bewertung.
+
+| Nr. | Thema | Status | Kurzbeschreibung |
 |:--|:--|:--|:--|
-| O1 | **MariaDB / MySQL** | relational (Server-basiert) | weit verbreitetes, leichtgewichtiges RDBMS, InnoDB-Engine |
-| O2 | **PostgreSQL** | relational (Server-basiert) | erweiterte SQL-Funktionalität, komplexere Administration |
-| O3 | **SQLite** | relational (embedded) | dateibasierte Lösung, für Tests und Einzelanwendungen geeignet |
+| [ADR-001](ADR-001-Datenbank.md) | Datenbanktechnologie | ✅ beschlossen | Auswahl MariaDB/MySQL als relationale Basis |
+| ADR-002 | Backend-Framework | ⏳ in Prüfung | Vergleich FastAPI vs. Flask – REST-API-Implementierung |
+| ADR-003 | Frontend-Technologie | ⏳ in Prüfung | Auswahl React als UI-Framework |
+| ADR-004 | Hosting & Deployment | 🧩 geplant | Docker-Containerisierung, Reverse-Proxy, On-Prem |
+| ADR-005 | Authentifizierung & Anonymität | 🧩 geplant | Token-System, QR-Code, Session-Handling |
+| ADR-006 | Datenexport & Auswertung | 🧩 geplant | CSV/Tabellenexport, Auswertungslogik |
+| ADR-007 | Datenschutz & Sicherheit | 🧩 geplant | DSGVO-Konformität, Log-Handling, Zugriffsschutz |
 
 ---
 
-## 4. Technischer Vergleich
-
-| Kriterium | MariaDB / MySQL | PostgreSQL | SQLite | Relevanz für das Projekt |
-|:--|:--:|:--:|:--:|:--|
-| Einrichtung (Docker / lokal) | sehr einfach | mäßig | sehr einfach | kurze Implementierungsphase |
-| Gleichzeitige Schreibvorgänge | stabil (Row-Level-Locking) | stabil | eingeschränkt | viele gleichzeitige Votes |
-| Transaktionssicherheit (ACID) | vollständig | vollständig | vollständig | Grundanforderung |
-| Performance bei kleinen Datenmengen | sehr gut | gut | ausreichend | viele kleine Inserts |
-| Ressourcenbedarf | ca. 120 MB RAM | ca. 180 MB RAM | < 10 MB RAM | für Uni-Server unkritisch |
-| Backup / Restore | einfach (`mysqldump`) | mittel (`pg_dump`) | sehr einfach | praxisrelevant |
-| Erweiterbarkeit / Replikation | vorhanden (binlog / Galera) | vorhanden | nicht vorgesehen | langfristige Nutzung |
-| Community / Tool-Support | sehr groß | groß | begrenzt | Wartungssicherheit |
-| Eignung für kleine Projekte | **hoch** | mittel | hoch | praxisnahe Umsetzbarkeit |
+### 4. Implementierung
+- [4.1 Frontend (React)](20_Frontend.md)  
+  _Komponentenstruktur, State-Management, Routing, UI/UX-Design_  
+- [4.2 Backend (Python)](21_Backend.md)  
+  _API-Endpunkte, ORM, Datenvalidierung, Fehlerbehandlung_  
+- [4.3 Datenbank (MySQL)](22_Datenbank.md)  
+  _Tabellenstruktur, Migrationsskripte, Indizes, Backups_  
+- [4.4 Containerisierung (Docker)](23_Docker.md)  
+  _Compose-Konfiguration, Umgebungsvariablen, Ports, Volumes_  
+- [4.5 Konfiguration & Umgebung](24_Konfiguration.md)  
+  _`.env`-Setup, lokale Entwicklung, Testumgebung_
 
 ---
 
-## 5. Bewertungsmatrix
-
-| Kriterium | Gewichtung | MariaDB | PostgreSQL | SQLite |
-|:--|--:|--:|--:|--:|
-| Einrichtung & Wartung | 25 % | 5 | 3 | 5 |
-| Stabilität bei parallelen Zugriffen | 25 % | 5 | 5 | 2 |
-| Ressourcenbedarf | 10 % | 4 | 3 | 5 |
-| Zukunftsfähigkeit | 20 % | 5 | 5 | 1 |
-| Backup-Handhabung | 20 % | 5 | 4 | 4 |
-| **Gesamtbewertung (Ø 1–5)** | **100 %** | **4.7 / 5** | 4.2 / 5 | 3.4 / 5 |
-
----
-
-## 6. Entscheidung
-
-Die Projektgruppe hat sich für **MariaDB / MySQL** als Datenbanklösung entschieden.
-
-### Begründung
-
-- **Hohe Stabilität bei parallelen Schreibzugriffen** dank InnoDB-Engine  
-- **Einfache Einrichtung und Wartung** mit kurzer Einarbeitungszeit  
-- **Geringe Systemanforderungen** – ideal für den Betrieb im Hochschulnetz  
-- **Konsistente Transaktionen (ACID)** bei gleichzeitig leichter Handhabung  
-- **Schnelles Backup- und Restore-Verfahren** über Standard-Tools  
-- **Zukunftssicher** durch Replikations- und Cluster-Optionen  
+### 5. Qualitätssicherung
+- [5.1 Teststrategie](30_Teststrategie.md)  
+  _Unit-, Integration- und Systemtests, Testumgebung_  
+- [5.2 Sicherheitsprüfung](31_Sicherheit.md)  
+  _Zugriffsrechte, Injection-Prävention, Input-Validation_  
+- [5.3 Code-Richtlinien](32_Coding-Standards.md)  
+  _Namenskonventionen, Branching, Commit-Standards_  
+- [5.4 Review-Prozess](33_Reviewprozess.md)  
+  _Pull-Requests, Code-Reviews, Definition of Done_
 
 ---
 
-## 7. Technische Kennzahlen (Referenzwerte)
-
-| Metrik | MariaDB / MySQL | Kommentar |
-|:--|:--:|:--|
-| Schreiblatenz (P95, 500 req/s) | ≈ 120 ms | stabil bei Lastspitzen |
-| Parallelverbindungen | > 10 000 | ausreichend für Konferenzen |
-| Speicherverbrauch (Idle) | ≈ 120 MB | ressourcenschonend |
-| Backup-Dauer (1 GB Dump) | < 10 s | mit `mysqldump --single-transaction` |
-| Wiederherstellung | < 15 s | getestet über CLI-Import |
-
----
-
-## 8. Risiken und Gegenmaßnahmen
-
-| Risiko | Auswirkung | Gegenmaßnahme |
-|:--|:--|:--|
-| Hohe gleichzeitige Schreiblast | Verzögerungen durch Lock-Waits | kurze Transaktionen, ggf. Queue-Mechanismus |
-| Unvollständige Backups | Datenverlust | tägliche Dumps, regelmäßige Restore-Tests |
-| Wartungsaufwand im Dauerbetrieb | erhöhter Zeitbedarf | standardisierte Runbooks und Cron-Backups |
-| Migration auf andere Systeme | Anpassung des ORM-Layers | von Beginn an ORM-Abstraktion einsetzen |
+### 6. Betrieb & Deployment
+- [6.1 Deployment (Docker)](40_Deployment.md)  
+  _Build-/Run-Prozess, lokale vs. produktive Umgebung_  
+- [6.2 Monitoring & Logging](41_Monitoring.md)  
+  _Healthchecks, Logfiles, Metriken_  
+- [6.3 Backup & Recovery](42_Backup.md)  
+  _Dump-Erstellung, Wiederherstellung, Cronjobs_  
+- [6.4 Wartung & Updates](43_Wartung.md)  
+  _Versionierung, Abhängigkeiten, regelmäßige Tests_
 
 ---
 
-## 9. Fazit
-
-**MariaDB / MySQL** erfüllt die funktionalen und nicht-funktionalen Anforderungen des Projekts *Confeed* in vollem Umfang.  
-Die Lösung kombiniert **hohe Zuverlässigkeit**, **einfache Administration** und **ausreichende Skalierbarkeit** für den Einsatz im Hochschulumfeld.  
-Durch die klare Trennung über einen ORM-Layer ist eine spätere Migration auf PostgreSQL oder Cloud-basierte Systeme ohne strukturelle Änderungen möglich.
+### 7. Datenschutz & Sicherheit
+- [7.1 Datenschutzkonzept](50_Datenschutz.md)  
+  _Verarbeitung, Anonymisierung, Aufbewahrung, DSGVO-Checkliste_  
+- [7.2 Zugriffskontrolle](51_Zugriffskontrolle.md)  
+  _Admin-Bereich, Rollen, API-Schlüssel_  
+- [7.3 Sicherheitsmaßnahmen](52_Sicherheitsmaßnahmen.md)  
+  _Transportverschlüsselung, Passwort-Handling, Rate Limiting_
 
 ---
 
-## 10. Nächste Schritte
+### 8. Dokumentation & Wissenstransfer
+- [8.1 Benutzerhandbuch (Admin)](60_Benutzerhandbuch_Admin.md)  
+  _Anlegen von Vorträgen, QR-Codes, Export_  
+- [8.2 Benutzerhandbuch (Teilnehmende)](61_Benutzerhandbuch_User.md)  
+  _Feedback-Abgabe, Bewertungskriterien_  
+- [8.3 Entwicklerdokumentation](62_Entwicklerdokumentation.md)  
+  _Setup, Projektstruktur, Architekturdiagramme_  
+- [8.4 Lessons Learned](63_Lessons_Learned.md)  
+  _Reflexion, Verbesserungspotenziale, Projekterkenntnisse_
 
-1. Integration des MySQL-Dienstes in `docker-compose.yml`  
-2. Definition von `.env.example` mit Zugangsdaten  
-3. Implementierung des Schemas im ORM (Backend)  
-4. Durchführung von Testläufen unter Schreiblast  
-5. Dokumentation der Backup- und Restore-Prozesse
+---
+
+### 9. Anhang
+- [9.1 Glossar](70_Glossar.md)  
+  _Begriffserklärungen und technische Abkürzungen_  
+- [9.2 Quellenverzeichnis](71_Quellen.md)  
+  _Fachliteratur, Framework-Dokumentationen, Benchmarks_  
+- [9.3 Kontakt / Mitwirkende](72_Team.md)
+
+---
+
+## 🔧 Hinweise
+
+- Alle Architekturentscheidungen (ADRs) folgen dem Standardformat nach **Michael Nygard (2011)**.  
+- Das Wiki ist so aufgebaut, dass es **von neuen Projektteams fortgeführt** werden kann.  
+- Jede Seite enthält am Ende eine Rubrik **„Stand / Zuletzt aktualisiert“**, um Änderungen nachvollziehbar zu halten.
+
+---
+
+### 📅 Stand
+Letzte Aktualisierung: **30. Oktober 2025**  
+Verantwortlich für Dokumentation: **Marlon Joerns**
