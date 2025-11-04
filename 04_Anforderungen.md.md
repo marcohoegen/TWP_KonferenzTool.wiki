@@ -7,10 +7,10 @@ Die folgenden funktionalen Anforderungen beschreiben die zentralen Aufgaben und 
 - **Keine Timeouts:** Der Feedbackprozess soll möglichst ohne Sitzungsablauf (Timeout) funktionieren.  
 - **Datenpersistenz:** Abgegebene Bewertungen werden zuverlässig gespeichert.  
 - **Zeitbegrenzung:** Feedback muss spätestens innerhalb von 24 Stunden nach einem Vortrag abgegeben werden können.  
-- **Zugriff über Link oder QR-Code:** Teilnehmer gelangen über einen direkten Link oder QR-Code zur passenden Feedbackseite.  
+- **Zugriff über QR-Code:** Teilnehmer gelangen über einen  QR-Code zur passenden Feedbackseite.  
 - **Sichtbarkeit:** Nutzer können nur ihr eigenes Feedback sehen, keine anderen Rückmeldungen.  
 - **Statistiken für Veranstalter:** Veranstalter bzw. Administratoren sehen aggregierte Ergebnisse und Diagramme.  
-- **Bewertungsskala:** Eine klare Skala (z. B. 1–5 Punkte) wird verwendet.  
+- **Bewertungsskala:** Eine klare Skala (1–5 Punkte) wird verwendet.  
 - **Kriterienvielfalt:** Bewertet werden Aspekte wie Design der Folien, Präsentationsstil, Inhalt und Interaktion mit dem Publikum.  
 - **Eigenhosting:** Die Anwendung soll auf einem hochschuleigenen oder internen Server betrieben werden können.  
 
