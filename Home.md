@@ -35,15 +35,20 @@
 ### 3. Architekturentscheidungen (ADRs)
 > Dokumentation der zentralen Technologieentscheidungen mit Begründung und Bewertung.
 
+## 🧩 3. Architekturentscheidungen (ADRs)
+
+Dokumentation der zentralen Technologieentscheidungen mit Begründung und aktuellem Status.
+
 | Nr. | Thema | Status | Kurzbeschreibung |
-|:--|:--|:--|:--|
-| ADR-001| Datenbanktechnologie | beschlossen | Auswahl MariaDB/MySQL als relationale Basis |
-| ADR-002 | Backend-Framework | in Prüfung | Vergleich FastAPI vs. Flask – REST-API-Implementierung |
-| ADR-003 | Frontend-Technologie | in Prüfung | Auswahl React als UI-Framework |
-| ADR-004 | Hosting & Deployment | geplant | Docker-Containerisierung, Reverse-Proxy, On-Prem |
-| ADR-005 | Authentifizierung & Anonymität | geplant | Token-System, QR-Code, Session-Handling |
-| ADR-006 | Datenexport & Auswertung | geplant | CSV/Tabellenexport, Auswertungslogik |
-| ADR-007 | Datenschutz & Sicherheit | geplant | DSGVO-Konformität, Log-Handling, Zugriffsschutz |
+|-----|--------|---------|------------------|
+| **ADR-001** | **Datenbanktechnologie** | beschlossen | Auswahl **PostgreSQL** als relationale Open-Source-Datenbank für Stabilität, Skalierbarkeit und Kompatibilität mit Prisma ORM |
+| **ADR-002** | **Backend-Framework** | beschlossen | Entscheidung für **NestJS** (Node.js + TypeScript) wegen modularer Architektur, Dependency Injection und einfacher REST-API-Implementierung |
+| **ADR-003** | **Frontend-Technologie** | beschlossen | Verwendung von **React** mit TypeScript für eine performante, komponentenbasierte und wartbare Benutzeroberfläche |
+| **ADR-004** | **Hosting & Deployment** | geplant | Einsatz von **Docker** zur Containerisierung; lokale bzw. hochschulinterne Bereitstellung (On-Prem); optionaler Reverse-Proxy |
+| **ADR-005** | **Authentifizierung & Anonymität** | geplant | Integration des **Shibboleth SSO** für Admin-Login; Teilnehmerfeedback bleibt vollständig anonym; Token-Handling für Sitzungen |
+| **ADR-006** | **Datenexport & Auswertung** | geplant | Exportfunktionen in **CSV/PDF**, grafische Darstellung der Ergebnisse mit **Chart.js** |
+| **ADR-007** | **Datenschutz & Sicherheit** | geplant | Umsetzung gemäß **DSGVO**; HTTPS-Verschlüsselung, Zugriffsbeschränkungen, Log-Handling und sichere Datenhaltung |
+
 
 ---
 
