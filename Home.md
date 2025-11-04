@@ -9,7 +9,7 @@
 ## Inhaltsverzeichnis
 
 ### 1. Projektübersicht
-- [1.1 Projektbeschreibung](01_Projektbeschreibung.md)  
+- [1.1 Projektbeschreibung]  
   _Ziele, Anwendungsfall, Hauptfunktionen_  
 - [1.2 Projektorganisation](02_Projektorganisation.md)  
   _Teamstruktur, Rollen, Kommunikationswege, Aufgabenverteilung_  
