@@ -2,7 +2,7 @@
 
 > **Projektziel:** Entwicklung eines webbasierten, anonymen Feedback-Tools für Konferenzen (I4CS Kopenhagen 2026).  
 > **Technologie-Stack:** React ·  ·  · Docker · REST-API  
-> **Team:** Confeed-Projektgruppe, EAH Jena (WiIng Digitale Wirtschaft)
+> **Team:** Confeed-Projektgruppe, EAH Jena (WI.Ing Digitale Wirtschaft)
 
 ---
 
