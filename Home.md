@@ -37,7 +37,7 @@
 
 | Nr. | Thema | Status | Kurzbeschreibung |
 |:--|:--|:--|:--|
-| [ADR-001](ADR-001-Datenbank.md) | Datenbanktechnologie | beschlossen | Auswahl MariaDB/MySQL als relationale Basis |
+| ADR-001| Datenbanktechnologie | beschlossen | Auswahl MariaDB/MySQL als relationale Basis |
 | ADR-002 | Backend-Framework | in Prüfung | Vergleich FastAPI vs. Flask – REST-API-Implementierung |
 | ADR-003 | Frontend-Technologie | in Prüfung | Auswahl React als UI-Framework |
 | ADR-004 | Hosting & Deployment | geplant | Docker-Containerisierung, Reverse-Proxy, On-Prem |
