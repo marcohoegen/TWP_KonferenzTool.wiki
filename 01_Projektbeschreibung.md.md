@@ -15,7 +15,7 @@ Die Veranstaltungsleitung oder der Professor loggt sich über den Hochschul-Acco
 | Mehrseitiges Formular | Bereiche: Design, Inhalt, Präsentation |
 | Bewertungs­skalen | Skala von 1–5 + optionales Kommentarfeld |
 | Datenschutz | Keine Speicherung persönlicher Daten |
-| Admin-Login | Anmeldung über Hochschul-Account (Shibboleth SSO)( muss noch checken! |
+| Admin-Login | Anmeldung über Hochschule-Account (Shibboleth SSO) |
 | Dashboard | Übersichtliche Darstellung von Ergebnissen |
 | Export | Ergebnisse als CSV oder PDF exportierbar |
 | Audit-Log | Protokolliert Admin-Aktivitäten |
