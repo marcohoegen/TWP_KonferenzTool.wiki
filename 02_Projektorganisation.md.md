@@ -3,7 +3,7 @@
 **Projekt:** Confeed – Konferenz-Feedback-Tool  
 **Hochschule:** Ernst-Abbe-Hochschule Jena  
 **Stand:** 30. Oktober 2025  
-**Verantwortlich:** Marlon Joerns
+**Verantwortlich:** Marlon Joerns, Aya Lkhalidi
 
 ---
 
@@ -15,10 +15,10 @@ Die Teammitglieder übernehmen klar abgegrenzte Rollen, um Entwicklung, Dokument
 
 | **Name** | **Rolle / Verantwortungsbereich** | **Kernaufgaben** |
 |:--|:--|:--|
-| **Daniel Walker** | Backend-Entwicklung | API-Implementierung, Datenbankanbindung, Serverlogik |
-| **Marco Högen** | Backend-Entwicklung | Schnittstellen, Authentifizierung, Testumgebung |
+| **Marco HögenDaniel Walker** | Backend-Entwicklung | API-Implementierung, Datenbankanbindung, Serverlogik |
+| ****Simon Dittmar | Backend-Entwicklung | Schnittstellen, Authentifizierung, Testumgebung |
 | **Paul Plonka** | Frontend-Entwicklung | UI-Implementierung, Komponentenlogik, Kommunikation mit API |
-| **Simon Dittmar** | Frontend-Entwicklung | Layout, Responsivität, Performanceoptimierung |
+| **Daniel Walker** | Frontend-Entwicklung | Layout, Responsivität, Performance optimierung |
 | **Erik Hinsche** | UI/UX-Design | Benutzerführung, Gestaltungskonzept, Mockups |
 | **Aya Lhakalidi** | Recherche & Evaluation | Marktanalyse, Tool-Vergleiche, Dokumentation |
 | **Marlon Joerns** | Dokumentations- und Projektkoordination | Wiki-Pflege, Kommunikation mit Betreuern |
@@ -28,22 +28,22 @@ Die Teammitglieder übernehmen klar abgegrenzte Rollen, um Entwicklung, Dokument
 
 ## 2. Rollenbeschreibung
 
-### 🔹 Entwickler:innen (Frontend/Backend)
+### Entwickler:innen (Frontend/Backend)
 - Umsetzung der Kernfunktionen (Bewertungssystem, API, Datenpersistenz)  
 - Sicherstellung der funktionalen Anforderungen  
 - Erstellung von Unit- und Integrationstests  
 
-### 🔹 UI/UX-Design
+### UI/UX-Design
 - Gestaltung einer intuitiven und barrierearmen Benutzeroberfläche  
-- Entwurf von Prototypen (Figma / Adobe XD)  
+- Entwurf von Prototypen (Figma)  
 - Abstimmung mit Frontend-Team bezüglich Machbarkeit  
 
-### 🔹 Dokumentation & Projektkoordination
+### Dokumentation & Projektkoordination
 - Pflege des GitHub-Wikis (technische Entscheidungen, Fortschrittsdokumentation)  
 - Zusammenführung aller Projektunterlagen  
 - Schnittstelle zwischen Entwicklungsteam und Hochschule  
 
-### 🔹 Organisation & Qualitätssicherung
+### Organisation & Qualitätssicherung
 - Erstellung von Review-Prozessen und Testprotokollen  
 - Terminüberwachung und Versionskontrolle  
 - Koordination der Feedbackzyklen während der Entwicklung  
@@ -74,11 +74,11 @@ Die Teammitglieder übernehmen klar abgegrenzte Rollen, um Entwicklung, Dokument
 
 | Bereich | Tool / Technologie | Zweck |
 |:--|:--|:--|
-| **Versionsverwaltung** | GitHub | Quellcodeverwaltung, Issue-Tracking, Wiki |
-| **Kommunikation** | Microsoft Teams / Discord | Austausch, Chat, Screensharing |
+| **Versionsverwaltung** | GitHub | Wiki |
+| **Kommunikation** |  Discord | Austausch, Chat, Screensharing |
 | **Design & Prototyping** | Figma / Adobe XD | UI/UX-Gestaltung |
-| **Datenbank** | MariaDB / MySQL | Relationale Datenhaltung |
-| **Backend** | Python (FastAPI/Flask) | REST-API-Implementierung |
+| **Datenbank** | PostgreSQL |
+| **Backend** | TypeScript | REST-API-Implementierung |
 | **Frontend** | React | Benutzeroberfläche |
 | **Containerisierung** | Docker & Docker-Compose | Lokales Hosting, Portabilität |
 | **Dokumentation** | GitHub Wiki | Projektdokumentation und Nachvollziehbarkeit |
@@ -88,11 +88,11 @@ Die Teammitglieder übernehmen klar abgegrenzte Rollen, um Entwicklung, Dokument
 ## 6. Verantwortlichkeiten und Übergaben
 
 - Alle Teammitglieder dokumentieren ihren Arbeitsfortschritt in **GitHub Issues** oder im **Wiki**.  
-- Marlon Joerns führt wöchentliche Status-Updates durch und aktualisiert das Inhaltsverzeichnis.  
+- Marlon und Aya führen wöchentliche Status-Updates durch und aktualisiert das Inhaltsverzeichnis.  
 - Nach Projektabschluss erfolgt eine strukturierte Übergabe an die Hochschule (Datenbank-Dump, Quellcode, Wiki-Export).
 
 ---
 
 **Stand:** 30. Oktober 2025  
-**Verantwortlich:** Marlon Joerns  
+**Verantwortlich:** Marlon Joerns , Aya Lkhalidi 
 **Status:** Abgeschlossen
