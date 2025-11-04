@@ -32,10 +32,7 @@
 
 ---
 
-### 3. Architekturentscheidungen (ADRs)
-> Dokumentation der zentralen Technologieentscheidungen mit Begründung und Bewertung.
-
-## 🧩 3. Architekturentscheidungen (ADRs)
+## 3. Architekturentscheidungen (ADRs = Architecture Decision Record)
 
 Dokumentation der zentralen Technologieentscheidungen mit Begründung und aktuellem Status.
 
@@ -53,16 +50,21 @@ Dokumentation der zentralen Technologieentscheidungen mit Begründung und aktuel
 ---
 
 ### 4. Implementierung
-- [4.1 Frontend (React)](20_Frontend.md)  
-  _Komponentenstruktur, State-Management, Routing, UI/UX-Design_  
-- [4.2 Backend (Python)](21_Backend.md)  
-  _API-Endpunkte, ORM, Datenvalidierung, Fehlerbehandlung_  
-- [4.3 Datenbank (MySQL)](22_Datenbank.md)  
-  _Tabellenstruktur, Migrationsskripte, Indizes, Backups_  
-- [4.4 Containerisierung (Docker)](23_Docker.md)  
-  _Compose-Konfiguration, Umgebungsvariablen, Ports, Volumes_  
-- [4.5 Konfiguration & Umgebung](24_Konfiguration.md)  
-  _`.env`-Setup, lokale Entwicklung, Testumgebung_
+
+- [**4.1 Frontend (React)**](20_Frontend.md)  
+  _Komponentenstruktur, State-Management, Routing, UI/UX-Design, Formularvalidierung_
+
+- [**4.2 Backend (NestJS / TypeScript)**](21_Backend.md)  
+  _API-Endpunkte, Controller-Logik, Prisma ORM, Datenvalidierung, Fehlerbehandlung_
+
+- [**4.3 Datenbank (PostgreSQL)**](22_Datenbank.md)  
+  _Tabellenstruktur, Migrationsskripte, Indizes, Relationen, Backups_
+
+- [**4.4 Containerisierung (Docker)**](23_Docker.md)  
+  _Dockerfile-Setup, Compose-Konfiguration, Umgebungsvariablen, Ports, Volumes, Netzwerk_
+
+- [**4.5 Konfiguration & Umgebung**](24_Konfiguration.md)  
+  _.env-Setup, lokale Entwicklungsumgebung, Testkonfiguration, Shibboleth-SSO-Integration_
 
 ---
 
