@@ -1,8 +1,11 @@
 # Confeed – Projektdokumentation (EAH Jena)
 
-> **Projektziel:** Entwicklung eines webbasierten, anonymen Feedback-Tools für Konferenzen (I4CS Kopenhagen 2026).  
-> **Technologie-Stack:** React ·  ·  · Docker · REST-API  
-> **Team:** Confeed-Projektgruppe, EAH Jena (WI.Ing Digitale Wirtschaft)
+**Projektziel:** Entwicklung eines webbasierten, anonymen Feedback-Tools für wissenschaftliche Konferenzen (I4CS 2026, Kopenhagen).  
+
+**Technologie-Stack:** React · NestJS · PostgreSQL · Docker · REST-API  
+
+**Team:** Projektgruppe *Confeed*, Ernst-Abbe-Hochschule Jena (Studiengang Wirtschaftsingenieurwesen Digitale Wirtschaft)
+
 
 ---
 
