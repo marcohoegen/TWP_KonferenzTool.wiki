@@ -116,7 +116,7 @@
 
 ---
 
-## 🔧 Hinweise
+## Hinweise
 
 - Alle Architekturentscheidungen (ADRs) folgen dem Standardformat nach **Michael Nygard (2011)**.  
 - Das Wiki ist so aufgebaut, dass es **von neuen Projektteams fortgeführt** werden kann.  
@@ -124,6 +124,6 @@
 
 ---
 
-### 📅 Stand
+###  Stand
 Letzte Aktualisierung: **30. Oktober 2025**  
 Verantwortlich für Dokumentation: **Marlon Joerns**, **Aya Lkhalidi**
