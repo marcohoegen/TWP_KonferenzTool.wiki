@@ -1,12 +1,12 @@
-# 📘 Confeed – Projektdokumentation (EAH Jena)
+# Confeed – Projektdokumentation (EAH Jena)
 
 > **Projektziel:** Entwicklung eines webbasierten, anonymen Feedback-Tools für Konferenzen (I4CS Kopenhagen 2026).  
-> **Technologie-Stack:** React · Python (FastAPI/Flask) · MariaDB/MySQL · Docker · REST-API  
+> **Technologie-Stack:** React ·  ·  · Docker · REST-API  
 > **Team:** Confeed-Projektgruppe, EAH Jena (WiIng Digitale Wirtschaft)
 
 ---
 
-## 🗂️ Inhaltsverzeichnis
+## Inhaltsverzeichnis
 
 ### 1. Projektübersicht
 - [1.1 Projektbeschreibung](01_Projektbeschreibung.md)  
@@ -24,7 +24,7 @@
 - [2.1 Systemarchitektur](10_Systemarchitektur.md)  
   _Gesamtübersicht (Frontend, Backend, Datenbank, API-Kommunikation, Docker)_  
 - [2.2 Datenmodell](11_Datenmodell.md)  
-  _ER-Diagramm, Tabellen, Relationen, Feldbeschreibungen (MySQL)_  
+  _ER-Diagramm, Tabellen, Relationen, Feldbeschreibungen_  
 - [2.3 API-Design](12_API-Design.md)  
   _REST-Endpunkte, Request-/Response-Schemas, Statuscodes_  
 - [2.4 Schnittstellen](13_Schnittstellen.md)  
