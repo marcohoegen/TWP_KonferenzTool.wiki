@@ -45,7 +45,7 @@ Dokumentation der zentralen Technologieentscheidungen mit Begründung und aktuel
 | **ADR-002** | **Backend-Framework** | beschlossen | Entscheidung für **NestJS** (Node.js + TypeScript) wegen modularer Architektur, Dependency Injection und einfacher REST-API-Implementierung |
 | **ADR-003** | **Frontend-Technologie** | beschlossen | Verwendung von **React** mit TypeScript für eine performante, komponentenbasierte und wartbare Benutzeroberfläche |
 | **ADR-004** | **Hosting & Deployment** | geplant | Einsatz von **Docker** zur Containerisierung; lokale bzw. hochschulinterne Bereitstellung (On-Prem); optionaler Reverse-Proxy |
-| **ADR-005** | **Authentifizierung & Anonymität** | geplant | Integration des **Shibboleth SSO** für Admin-Login; Teilnehmerfeedback bleibt vollständig anonym; Token-Handling für Sitzungen |
+| ADR-005 | Authentifizierung & Anonymität | abgeschlossen | Implementierung eines internen Admin-Login-Systems mit Passwort-Hashing (bcrypt) und JWT-basierten Session-Cookies. Endpunkte für Login, Logout und Benutzer-Validierung. Teilnehmerfeedback bleibt vollständig anonym; keine personenbezogenen Daten werden gespeichert. Keine Integration externer Authentifizierungssysteme. |
 | **ADR-006** | **Datenexport & Auswertung** | geplant | Exportfunktionen in **CSV/PDF**, grafische Darstellung der Ergebnisse mit **Chart.js** |
 | **ADR-007** | **Datenschutz & Sicherheit** | geplant | Umsetzung gemäß **DSGVO**; HTTPS-Verschlüsselung, Zugriffsbeschränkungen, Log-Handling und sichere Datenhaltung |
 
