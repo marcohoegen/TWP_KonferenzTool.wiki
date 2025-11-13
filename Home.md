@@ -67,7 +67,7 @@ Dokumentation der zentralen Technologieentscheidungen mit Begründung und aktuel
   _Dockerfile-Setup, Compose-Konfiguration, Umgebungsvariablen, Ports, Volumes, Netzwerk_
 
 - [**4.5 Konfiguration & Umgebung**](24_Konfiguration.md)  
-  _.env-Setup, lokale Entwicklungsumgebung, Testkonfiguration, Shibboleth-SSO-Integration_
+  _.env-Setup, lokale Entwicklungsumgebung, Testkonfiguration_
 
 ---
 
