@@ -20,3 +20,7 @@ Das Datenmodell wurde zunächst als ER-Diagramm entworfen und anschließend in e
 - Änderungen dokumentiert durch Migrationen (`/prisma/migrations`)  
 - Automatische Generierung der Tabellen beim Start des Backends
 
+### **Architekturübersicht (Diagramm)**
+<img width="761" height="1140" alt="Screenshot 2025-11-19 at 14 38 12" src="https://github.com/user-attachments/assets/0f2283a9-10bd-4c7a-b331-d4f9f169bc46" />
+
+
