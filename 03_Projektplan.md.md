@@ -1,63 +1,63 @@
-## 1.3 Project Plan & Milestones
+## 1.3 Projektplan & Meilensteine
 
-The project extends over **eight weeks (October – December 2025)** and is divided into several interdependent work packages.  
-Each package ends with a defined **milestone** that marks measurable progress and deliverables.
+Das Projekt erstreckt sich über **acht Wochen (Oktober – Dezember 2025)** und ist in mehrere voneinander abhängige Arbeitspakete unterteilt.  
+Jedes Arbeitspaket endet mit einem klar definierten **Meilenstein**, der den Fortschritt und die erreichten Zwischenergebnisse dokumentiert.
 
-### Timeline
-- **Start:** October 16, 2025  
-- **Launch:** December 12, 2025  
-The schedule ensures a continuous development process — from conception and architecture to testing and final presentation.
+### Zeitlicher Ablauf
+- **Projektstart:** 16. Oktober 2025  
+- **Geplanter Launch:** 12. Dezember 2025  
 
----
-
-### Work Packages and Milestones
-
-**1. Kickoff & Requirements Analysis (Week 1)**  
-- Team setup, goal definition, and project scope  
-- Gathering and analyzing functional & non-functional requirements  
-
-**2. Architecture and Data Modeling (Week 2)**  
-- Designing the database schema (tables, relations)  
-- Defining the system architecture (Frontend, Backend, DB, Docker)  
-
-**3. Base Web App & Infrastructure Setup (Week 3)**  
-- Initial setup of the web application  
-- Docker configuration and database connection  
-
-**4. CRUD Admin Panel & Conference Management (Week 4)**  
-- Building the admin dashboard  
-- Managing conferences, sessions, and feedback forms  
-
-**5. Feedback Interfaces & Data Storage (Week 5)**  
-- Developing multi-page feedback forms  
-- Implementing storage and validation of anonymous responses  
-
-**6. Customization & Analytics Dashboard (Week 6)**  
-- Integrating chart visualizations (e.g., Chart.js)  
-- Statistical analysis and visual result display  
-
-**7. Testing, Security & Optimization (Week 7)**  
-- Conducting functional and usability testing  
-- Implementing Shibboleth login and data validation  
-
-**8. Documentation & Presentation (Week 8)**  
-- Writing the technical and project documentation  
-- Preparing final presentation and live demo  
+Der Zeitplan stellt sicher, dass sich die Entwicklung kontinuierlich von der Konzeption über die Architektur bis hin zur Implementierung, Qualitätssicherung und finalen Präsentation entwickelt.
 
 ---
 
-### Status Overview (as of November 2025)
+### Arbeitspakete und Meilensteine
 
-| Phase | Status | Notes |
-|-------|---------|-------|
-| Kickoff & Requirements Analysis | Completed | Project goals and roles defined |
-| Architecture & Data Modeling | Completed | System design finalized |
-| Base Web App & Infrastructure | Completed | Docker and DB setup functional |
-| Admin Panel & Conference Management | In Progress | Features under development |
-| Feedback Interfaces | Planned | Starting early November |
-| Analytics Dashboard | Planned | After feedback logic implementation |
-| Testing & Security | Pending | Scheduled for late November |
-| Documentation & Presentation | Pending | Final project week |
+**1. Kickoff & Anforderungsanalyse (Woche 1)**  
+- Teambildung, Zieldefinition und Projektumfang  
+- Sammlung und Analyse funktionaler und nicht-funktionaler Anforderungen  
+
+**2. Architektur und Datenmodellierung (Woche 2)**  
+- Erstellung des Datenmodells (Tabellen, Relationen)  
+- Definition der Systemarchitektur (Frontend, Backend, Datenbank, Docker)  
+
+**3. Basis-Web-App & Infrastrukturaufbau (Woche 3)**  
+- Initiales Setup der Webanwendung  
+- Docker-Konfiguration und Verbindung zur Datenbank  
+
+**4. CRUD-Admin-Panel & Konferenzverwaltung (Woche 4)**  
+- Aufbau des Admin-Dashboards  
+- Verwaltung von Konferenzen, Sessions und Feedback-Strukturen  
+
+**5. Bewertungsoberflächen & Datenspeicherung (Woche 5)**  
+- Entwicklung der mehrseitigen Feedback-Formulare  
+- Speicherung und Validierung anonymer Rückmeldungen  
+
+**6. Individualisierung & Analyse-Dashboard (Woche 6)**  
+- Integration visueller Darstellungen (z. B. Chart.js)  
+- Statistische Analyse und grafische Aufbereitung der Ergebnisse  
+
+**7. Test, Sicherheit & Optimierung (Woche 7)**  
+- Funktionale Tests und Usability-Tests  
+- Sicherheitsmaßnahmen (Login, Validierung, Fehlerhandling)  
+
+**8. Dokumentation & Präsentation (Woche 8)**  
+- Erstellung der technischen Dokumentation und des Projektberichts  
+- Vorbereitung der Abschlusspräsentation und Live-Demo  
 
 ---
 
+### Statusübersicht (Stand: November 2025)
+
+| Phase | Status | Anmerkungen |
+|-------|---------|-------------|
+| Kickoff & Anforderungsanalyse |  Abgeschlossen | Ziele und Rollen sind definiert |
+| Architektur & Datenmodellierung | Abgeschlossen | Systemdesign finalisiert |
+| Basis-Web-App & Infrastruktur | Abgeschlossen | Docker + PostgreSQL laufen stabil |
+| Admin-Panel & Konferenzverwaltung |  In Arbeit | Funktionen werden entwickelt |
+| Bewertungsoberflächen |  Geplant | Start Anfang November |
+| Analyse-Dashboard |  Geplant | Nach Umsetzung der Feedbacklogik |
+| Tests & Sicherheit |  Offen | Geplant ab Ende November |
+| Dokumentation & Präsentation |  Offen | Wird in der Abschlussphase erstellt |
+
+---
