@@ -9,7 +9,7 @@
 
 ## Inhaltsverzeichnis
 
-1. [Projektüberblick](#1.projektüberblick)
+1. [Projektüberblick](#projektüberblick)
 2. [Architektur & Systemdesign](#architektur-systemdesign)
 3. [Backend-Architektur](#backend-architektur)
 4. [Frontend-Architektur](#frontend-architektur)
@@ -150,7 +150,7 @@ Die Teammitglieder übernehmen klar abgegrenzte Rollen, um Entwicklung, Dokument
 ╚════════════════════════════════════════════════════════════════════════════╝
 ```
 
-**Kommunikationsfluss:**
+## Kommunikationsfluss:
 
 ```
 User Action (Browser)
@@ -208,7 +208,7 @@ React Component (Updates State)
 User Sees Updated Content
 ```
 
-### Hauptfunktionen
+## Hauptfunktionen
 - Admin-Verwaltung (Authentifizierung, CRUD-Operationen)
 - Konferenz-Verwaltung (Erstellen, Bearbeiten, Löschen)
 - Präsentationen mit mehreren Sprechern (n:m-Beziehung)
@@ -659,7 +659,7 @@ export function ButtonStandard({ children, onClick }: {
 - Verwenden `PageWithMenu` Wrapper für konsistentes Layout
 - Nutzen auto-generierte API-Hooks für Daten-Fetching
 
-**Swagger / OpenAPI — FE ↔ BE Schnittstelle**
+## Swagger / OpenAPI:
 
 Kurzbeschreibung:
 - **Zweck:** Beschreibung und Nutzung der OpenAPI/Swagger-Spezifikation, die als Vertrags- und Integrationsschnittstelle zwischen Frontend und Backend dient.
