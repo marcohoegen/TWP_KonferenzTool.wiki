@@ -1109,10 +1109,7 @@ curl -X POST http://localhost:3000/admin \
 
 ERGEBNIS: Backend-Änderungen → Hook-Regenerierung → Frontend automatisch typsicher aktualisiert!
 
----
 
-
----
 
 ## 5. Datenbank-Schema
 
