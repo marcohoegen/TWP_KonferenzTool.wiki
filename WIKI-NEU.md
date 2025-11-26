@@ -10,7 +10,7 @@
 ## Inhaltsverzeichnis
 
 1. [Projektüberblick](#projektüberblick)
-2. Architektur & Systemdesign
+2. [Architektur & Systemdesign](#architektur-systemdesign)
 3. [Backend-Architektur](#backend-architektur)
 4. [Frontend-Architektur](#frontend-architektur)
 5. [Datenbank-Schema](#datenbank-schema)
