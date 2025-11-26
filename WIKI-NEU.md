@@ -10,12 +10,13 @@
 ## Inhaltsverzeichnis
 
 1. [Projektüberblick](#projektüberblick)
-2. [Backend-Architektur](#backend-architektur)
-3. [Frontend-Architektur](#frontend-architektur)
-4. [Datenbank-Schema](#datenbank-schema)
-5. [API-Dokumentation](#api-dokumentation)
-6. [Authentifizierung](#authentifizierung)
-7. [Setup & Entwicklung](#setup--entwicklung)
+2. Architektur & Systemdesign
+3. [Backend-Architektur](#backend-architektur)
+4. [Frontend-Architektur](#frontend-architektur)
+5. [Datenbank-Schema](#datenbank-schema)
+6. [API-Dokumentation](#api-dokumentation)
+7. [Authentifizierung](#authentifizierung)
+8. [Setup & Entwicklung](#setup--entwicklung)
 
 ---
 
@@ -61,6 +62,18 @@ Die Teammitglieder übernehmen klar abgegrenzte Rollen, um Entwicklung, Dokument
 | **Marlon Joerns** | Dokumentations- und Projektkoordination | Wiki-Pflege, Kommunikation mit Betreuern |
 | **Maximilian Reichel** | Organisation & Qualitätssicherung | Review-Prozesse |
  
+## Kommunikationsstruktur
+
+| Kommunikationsmittel | Zweck | Häufigkeit |
+|:--|:--|:--|
+| **GitHub Issues & Wiki** | Aufgabenverwaltung, Versionsdokumentation | laufend |
+| **Microsoft Teams / Discord** | Teamkommunikation, Abstimmung im Alltag | täglich |
+| **wöchentliche Team-Meetings** | Fortschrittskontrolle, Aufgabenverteilung | 2× pro Woche |
+| **Meetings mit Betreuer:innen (EAH)** | Statusbericht, technische Entscheidungen | nach Bedarf |
+| **E-Mail / GitHub Discussions** | formale Kommunikation, externe Abstimmung | bei Bedarf |
+
+
+### 2. Architektur & Systemdesign
 
 ##  Schichten Architektur
 
