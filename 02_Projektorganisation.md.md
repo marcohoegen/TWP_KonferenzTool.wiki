@@ -16,13 +16,13 @@ Die Teammitglieder übernehmen klar abgegrenzte Rollen, um Entwicklung, Dokument
 | **Name** | **Rolle / Verantwortungsbereich** | **Kernaufgaben** |
 |:--|:--|:--|
 | **Marco HögenDaniel Walker** | Backend-Entwicklung | API-Implementierung, Datenbankanbindung, Serverlogik |
-| ****Simon Dittmar | Backend-Entwicklung | Schnittstellen, Authentifizierung, Testumgebung |
+| **Simon Dittmar | Backend-Entwicklung | Schnittstellen, Authentifizierung, Testumgebung |
 | **Paul Plonka** | Frontend-Entwicklung | UI-Implementierung, Komponentenlogik, Kommunikation mit API |
 | **Daniel Walker** | Frontend-Entwicklung | Layout, Responsivität, Performance optimierung |
 | **Erik Hinsche** | UI/UX-Design | Benutzerführung, Gestaltungskonzept, Mockups |
-| **Aya Lkhalidi** | Recherche & Evaluation | Marktanalyse, Tool-Vergleiche, Dokumentation |
+| **Aya Lkhalidi** | Recherche & Evaluation | Marktanalyse, Tool-Vergleiche, Dokumentation, Testplanung, Feedbacksammlung |
 | **Marlon Joerns** | Dokumentations- und Projektkoordination | Wiki-Pflege, Kommunikation mit Betreuern |
-| **Maximilian Reichel** | Organisation & Qualitätssicherung | Review-Prozesse, Testplanung, Feedbacksammlung |
+| **Maximilian Reichel** | Organisation & Qualitätssicherung | Review-Prozesse |
 
 ---
 
