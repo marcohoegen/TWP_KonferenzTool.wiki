@@ -60,8 +60,8 @@ Die Teammitglieder übernehmen klar abgegrenzte Rollen, um Entwicklung, Dokument
 | **Paul Plonka** | Frontend-Entwicklung | UI-Implementierung, Komponentenlogik, Kommunikation mit API |
 | **Daniel Walker** | Frontend-Entwicklung | Layout, Responsivität, Performance optimierung |
 | **Erik Hinsche** | UI/UX-Design | Benutzerführung, Gestaltungskonzept, Mockups |
-| **Aya Lkhalidi** | Recherche & Evaluation | Marktanalyse, Tool-Vergleiche, Dokumentation, Testplanung, Feedbacksammlung |
-| **Marlon Joerns** | Dokumentations- und Projektkoordination | Wiki-Pflege, Kommunikation mit Betreuern |
+| **Aya Lkhalidi** | Recherche & Evaluation | Marktanalyse, , Dokumentation, Testplanung, Feedbacksammlung |
+| **Marlon Joerns** | Dokumentations- und Projektkoordination | Dokumentation, Tool-Vergleiche, Präsentaionen|
 | **Maximilian Reichel** | Organisation & Qualitätssicherung | Review-Prozesse |
  
 ## Kommunikationsstruktur
