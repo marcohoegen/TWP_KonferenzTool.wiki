@@ -9,7 +9,7 @@
 
 ## Inhaltsverzeichnis
 
-1. [Projektüberblick](#projektüberblick)
+1. [Projektüberblick](#1.projektüberblick)
 2. [Architektur & Systemdesign](#architektur-systemdesign)
 3. [Backend-Architektur](#backend-architektur)
 4. [Frontend-Architektur](#frontend-architektur)
