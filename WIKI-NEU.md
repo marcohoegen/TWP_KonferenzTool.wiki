@@ -19,12 +19,49 @@
 
 ---
 
-## Projektüberblick
+# Projektüberblick
 
-### Zweck
-Confeed ist eine Web-Plattform, mit der Konferenzbesucher Präsentationen bewerten können. Das System aggregiert die Bewertungen und identifiziert die top-bewerteten Sprecher.
+##  Projektziele:
+Das Ziel des Projekts ist die Entwicklung einer **modernen Webanwendung**, mit der Teilnehmende einer Konferenz anonym Feedback zu einzelnen Vorträgen abgeben können.
+Gleichzeitig soll es eine geschützte **Administrationsoberfläche** geben, über die Lehrende oder Veranstalter die Ergebnisse strukturiert auswerten können.
+##  Use-case:
+Die Anwendung wird im Rahmen einer Hochschulkonferenz eingesetzt.
+Nach einem Vortrag scannen die Teilnehmenden einen QR-Code und erhalten Zugriff auf ein kurzes Bewertungsformular.
+Sie bewerten den Vortrag in drei Kategorien (Design, Inhalt, Vortrag) und können optional Kommentare hinterlassen.
+Die Veranstaltungsleitung oder der Professor loggt sich über den Hochschul-Account ein und sieht aggregierte Auswertungen, z. B. Durchschnittswerte, Anzahl der Rückmeldungen und Kommentare.
+##  Hauptfunktionen:
 
-### 3-Schichten Architektur
+| Funktion | Beschreibung |
+|-----------|---------------|
+| Anonyme Feedbackabgabe | Teilnehmende geben Bewertungen ohne Anmeldung ab |
+| QR-Code-Zugang | Schnellzugriff auf das Formular durch Scannen eines QR-Codes |
+| Mehrseitiges Formular | Bereiche: Design, Inhalt, Präsentation |
+| Bewertungs­skalen | Skala von 1–5 + optionales Kommentarfeld |
+| Datenschutz | Keine Speicherung persönlicher Daten |
+| Admin-Login | Anmeldung über Hochschule-Account (Shibboleth SSO) |
+| Dashboard | Übersichtliche Darstellung von Ergebnissen |
+| Export | Ergebnisse als CSV oder PDF exportierbar |
+| Audit-Log | Protokolliert Admin-Aktivitäten |
+
+##  Teamstruktur
+
+Das Projektteam besteht aus Studierenden des Studiengangs *Wirtschaftsingenieurwesen – Digitale Wirtschaft* der EAH Jena.  
+Ziel ist die gemeinschaftliche Entwicklung eines webbasierten Feedbacksystems für Konferenzen.  
+Die Teammitglieder übernehmen klar abgegrenzte Rollen, um Entwicklung, Dokumentation und Design effizient zu koordinieren.
+
+| **Name** | **Rolle / Verantwortungsbereich** | **Kernaufgaben** |
+|:--|:--|:--|
+| **Marco HögenDaniel Walker** | Backend-Entwicklung | API-Implementierung, Datenbankanbindung, Serverlogik |
+| **Simon Dittmar | Backend-Entwicklung | Schnittstellen, Authentifizierung, Testumgebung |
+| **Paul Plonka** | Frontend-Entwicklung | UI-Implementierung, Komponentenlogik, Kommunikation mit API |
+| **Daniel Walker** | Frontend-Entwicklung | Layout, Responsivität, Performance optimierung |
+| **Erik Hinsche** | UI/UX-Design | Benutzerführung, Gestaltungskonzept, Mockups |
+| **Aya Lkhalidi** | Recherche & Evaluation | Marktanalyse, Tool-Vergleiche, Dokumentation, Testplanung, Feedbacksammlung |
+| **Marlon Joerns** | Dokumentations- und Projektkoordination | Wiki-Pflege, Kommunikation mit Betreuern |
+| **Maximilian Reichel** | Organisation & Qualitätssicherung | Review-Prozesse |
+ 
+
+##  Schichten Architektur
 
 ```
 ╔════════════════════════════════════════════════════════════════════════════╗
@@ -158,17 +195,17 @@ User Sees Updated Content
 ```
 
 ### Hauptfunktionen
-- 👥 Admin-Verwaltung (Authentifizierung, CRUD-Operationen)
-- 📋 Konferenz-Verwaltung (Erstellen, Bearbeiten, Löschen)
-- 🎤 Präsentationen mit mehreren Sprechern (n:m-Beziehung)
-- ⭐ Benutzer-Bewertungen (Inhalt, Stil, Folien)
-- 🔐 Cookie-basierte JWT-Authentifizierung
+- Admin-Verwaltung (Authentifizierung, CRUD-Operationen)
+- Konferenz-Verwaltung (Erstellen, Bearbeiten, Löschen)
+- Präsentationen mit mehreren Sprechern (n:m-Beziehung)
+- Benutzer-Bewertungen (Inhalt, Stil, Folien)
+- Cookie-basierte JWT-Authentifizierung
 
 ---
 
-## Backend-Architektur
+# Backend-Architektur
 
-### Technologie-Stack
+## Technologie-Stack
 - **Framework:** NestJS
 - **ORM:** Prisma
 - **Datenbank:** PostgreSQL
@@ -177,7 +214,7 @@ User Sees Updated Content
 - **Validierung:** class-validator
 - **API-Dokumentation:** Swagger/OpenAPI
 
-### Modulstruktur
+## Modulstruktur
 
 Das Backend folgt der NestJS-Konvention und ist in folgende Module unterteilt:
 
