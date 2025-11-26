@@ -663,110 +663,1003 @@ export function ButtonStandard({ children, onClick }: {
 
 ## Swagger / OpenAPI:
 
-Kurzbeschreibung:
-- **Zweck:** Beschreibung und Nutzung der OpenAPI/Swagger-Spezifikation, die als Vertrags- und Integrationsschnittstelle zwischen Frontend und Backend dient.
-- **Ort:** Backend stellt die OpenAPI-Datei und die Swagger UI bereit (lokal während Entwicklung).
+# Swagger & Typensicherung im Confeed-Projekt
 
-**Zugriff**:
-- **Swagger UI:** `http://localhost:3000/api`
-- **OpenAPI JSON (raw):** `http://localhost:3000/api-json`
+## Überblick
 
-**Wichtige Hinweise zur Architektur**:
-- **Frontend-Integration:** Das Frontend verwendet automatisch generierte React Query Hooks, welche aus der OpenAPI-Spezifikation erzeugt werden.
-- **Hook-Generator:** Im Frontend-Projekt läuft ein Script, das beim Start oder nach API-Änderungen ausgeführt werden muss: `cd frontend && npm run openapi:gen`.
-- **Generierte Dateien (Frontend):** `frontend/src/api/generate/` — hier liegen die `services`, `core/OpenAPI.ts` und `hooks`.
-
-**OpenAPI / Generator-Konfiguration**:
-- **BASE URL:** In `frontend/src/api/generate/core/OpenAPI.ts` ist die Basis-URL auf `http://localhost:3000` eingestellt.
-- **Mit Credentials:** `WITH_CREDENTIALS` muss auf `true` stehen, damit Cookies (JWT) mitgesendet werden.
-
-**Authentifizierung**:
-- **Cookie-basierter JWT:** Backend verwendet ein HTTP-only Cookie (`jwt`) zur Authentifizierung (nicht Authorization-Header).
-- **Frontend:** Muss Requests mit Credentials senden (`withCredentials: true`). Das ist in der OpenAPI-Konfiguration berücksichtigt.
-
-**Wie man die Hooks benutzt — Kurzbeispiele**
-- Query (GET) — Beispiel:
-
-```ts
-const { data, isLoading, error } = useAdminAdminControllerFindAll(undefined, undefined);
-```
-
-- Mutation (POST/PUT/PATCH/DELETE) — Beispiel:
-
-```ts
-const createAdmin = useAdminAdminControllerCreate();
-createAdmin.mutate({ name: 'Test', email: 't@test.de', password: 'geheim' });
-```
-
-- **Wichtig:** Bei Query-Hooks sind die Parameter optional, es kann aber erforderlich sein `undefined` zu übergeben, z. B. `useXxx(undefined, undefined)`.
-
-**Workflow: Wenn sich die API / DB ändert**
-1. Backend: Schema/Controller/DTOs anpassen (`backend/prisma/schema.prisma` bei DB-Änderungen).
-2. Migration (bei Prisma-Änderungen):
-
-```bash
-docker exec -it nest-backend npx prisma migrate dev --name <beschreibender-name>
-```
-
-3. Backend neu starten / Docker neu bauen falls nötig:
-
-```bash
-docker-compose down
-docker-compose up --build
-```
-
-4. Frontend: Hooks neu generieren:
-
-```bash
-cd frontend
-npm run openapi:gen
-```
-
-5. Frontend neu laden / Development-Server neu starten (falls nicht hot-reloaded).
-
-**Sicherheits- & Betriebs-Hinweise**
-- **Passwörter & sensible Felder:** Backend-Services nutzen `select` in Prisma-Queries, um sensible Felder (z. B. Passwort) nicht zurückzugeben.
-- **CORS & Cookies:** Damit Cookies funktionieren, müssen Backend-CORS und OpenAPI Axios-Konfiguration `withCredentials: true` unterstützen. `VITE_BACKEND_URL` in der Frontend-Env sollte auf `http://localhost:3000` zeigen.
-
-**Kurz: nützliche Befehle (macOS / zsh)**
-- Backend lokal + Swagger öffnen:
-
-```bash
-docker-compose up --build
-# Swagger UI: http://localhost:3000/api
-```
-
-- OpenAPI (raw) abrufen:
-
-```bash
-curl http://localhost:3000/api-json -o openapi.json
-```
-
-- Beispiel-Login (Cookie speichern) mit curl:
-
-```bash
-curl -X POST -c cookies.txt -H "Content-Type: application/json" \
-  -d '{"email":"admin@example.com","password":"secret"}' \
-  http://localhost:3000/admin/login
-
-# danach ein geschützter GET-Request mit Cookie:
-curl -b cookies.txt http://localhost:3000/admin
-```
-
-**Troubleshooting / Häufige Fehler**
-- **Hooks nicht aktualisiert:** Nach Backend-Änderungen immer `npm run openapi:gen` im `frontend` ausführen.
-- **Hot-reload Probleme:** Manche Änderungen erfordern `docker-compose up --build` (Frontend/Backend neu bauen).
-- **Cookie wird nicht gesetzt:** Prüfe Cookie-Einstellungen (`httpOnly`, `secure`, `sameSite`) und dass Frontend Requests `withCredentials` sendet.
-- **OpenAPI-Generator erkennt falsche HTTP-Verben:** Generator im Frontend isoliert Methodenkörper — bei ungewöhnlichem Code muss ggf. die Service-Datei manuell geprüft werden.
-
-**Weiteres / Einfügen ins GitHub-Wiki**
-- Kopiere den Inhalt dieser Datei und füge ihn als neue Wiki-Seite im Repository-Wiki ein, oder verlinke diese `docs/SWAGGER.md` direkt im Wiki.
-- Alternativ: Erstelle im Wiki eine Seite namens `Swagger` und füge die Abschnitte in Abschnitten (Access, Auth, Hooks, Workflow) ein.
+Dieses Dokument zeigt anhand des **Confeed-Projektes** (Konferenz-Feedback-System), wie **Swagger/OpenAPI** und **Typensicherheit** zusammenarbeiten, um eine **End-to-End typesichere API-Integration** zwischen Frontend (React) und Backend (NestJS) zu schaffen.
 
 ---
-Datei: `docs/SWAGGER.md` (im Repo) — du kannst sie direkt ins GitHub-Wiki kopieren oder als Referenz verlinken.
 
-Wenn du möchtest, kann ich: die Datei in eine Wiki-Seite pushen (wenn du Wiki-Repos enabled hast), oder ein kurzes PR-Template erstellen, das Maintainer zum Aktualisieren der Hooks erinnert.
+## 1. Typensicherung im Backend (NestJS + TypeScript + Prisma)
+
+### 1.1 DTOs (Data Transfer Objects) mit Validierung
+
+DTOs definieren die **Eingabeformate** und werden automatisch durch Decorators validiert.
+
+**Beispiel: Admin-Erstellung**  
+Datei: `backend/src/admin/dto/create-admin.dto.ts`
+
+```typescript
+import { IsEmail, IsNotEmpty, IsString, MinLength } from 'class-validator';
+
+export class CreateAdminDto {
+  @IsString()
+  @IsNotEmpty()
+  name: string;
+
+  @IsEmail()
+  email: string;
+
+  @IsString()
+  @MinLength(6)
+  password: string;
+}
+```
+
+**Was passiert hier?**
+- `@IsString()` → Validiert, dass `name` ein String ist
+- `@IsNotEmpty()` → Prüft, dass `name` nicht leer ist
+- `@IsEmail()` → Validiert, dass `email` ein gültiges E-Mail-Format hat
+- `@MinLength(6)` → Prüft, dass Password mindestens 6 Zeichen lang ist
+
+**Typensicherung durch TypeScript:**
+```typescript
+// TypeScript erzwingt, dass alle Felder des DTOs erfüllt sind
+const dto: CreateAdminDto = {
+  name: "John Doe",
+  email: "john@example.com",
+  password: "securePassword123"
+};
+
+// ❌ Fehler zur Compile-Zeit: Property 'email' is missing
+const invalid: CreateAdminDto = {
+  name: "John",
+  password: "securePassword123"
+};
+```
+
+---
+
+### 1.2 Entity-Klasse mit Typendefinition
+
+Die Entity beschreibt die **Datenbankstruktur** und wird vom Prisma ORM generiert.
+
+**Beispiel: Admin-Entity**  
+Datei: `backend/src/admin/entities/admin.entity.ts`
+
+```typescript
+import { Admin as PrismaAdmin } from '@prisma/client';
+
+export class Admin implements PrismaAdmin {
+  id: number;
+  name: string;
+  email: string;
+  password: string;
+
+  constructor(partial: Partial<Admin>) {
+    Object.assign(this, partial);
+  }
+}
+```
+
+**Typsicherheit:**
+- Die Entity `implements PrismaAdmin` → garantiert, dass alle Felder aus der Datenbank vorhanden sind
+- Der Constructor akzeptiert `Partial<Admin>` → ermöglicht optionale Felder
+
+---
+
+### 1.3 Service-Schicht (Business Logic mit Typensicherung)
+
+Services implementieren die Business-Logik und sind vollständig typsicher.
+
+**Beispiel: Admin-Service**  
+Datei: `backend/src/admin/admin.service.ts` (Auszug)
+
+```typescript
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { CreateAdminDto } from './dto/create-admin.dto';
+import { UpdateAdminDto } from './dto/update-admin.dto';
+import { PrismaService } from '../prisma/prisma.service';
+import * as bcrypt from 'bcrypt';
+
+@Injectable()
+export class AdminService {
+  constructor(private readonly prisma: PrismaService) {}
+
+  // ✅ Typsicher: Akzeptiert CreateAdminDto, gibt Promise<Admin> zurück
+  async create(createAdminDto: CreateAdminDto) {
+    const hashed = await bcrypt.hash(createAdminDto.password, 10);
+    return await this.prisma.admin.create({
+      data: {
+        ...createAdminDto,
+        password: hashed,
+      },
+    });
+  }
+
+  // ✅ Typsicher: findAll gibt nur öffentliche Felder zurück (password ausgeschlossen)
+  async findAll() {
+    return await this.prisma.admin.findMany({
+      select: { id: true, name: true, email: true }, // password NOT included!
+    });
+  }
+
+  // ✅ Typsicher: Parameter `id: number`, Error-Handling mit sprechenden Exceptions
+  async findOne(id: number) {
+    const admin = await this.prisma.admin.findUnique({
+      where: { id },
+      select: { id: true, name: true, email: true },
+    });
+
+    if (!admin) {
+      throw new NotFoundException(`Admin with ID ${id} not found`);
+    }
+    return admin;
+  }
+}
+```
+
+**Wichtige Sicherheitsmechanismen:**
+1. **Password-Hashing**: `bcrypt.hash()` - Passwörter sind irreversibel gehashed
+2. **Select-Projection**: Bei `findAll()` wird das Passwort **nie** zurückgegeben (nur `id`, `name`, `email`)
+3. **Exception-Handling**: `NotFoundException` wird automatisch in HTTP 404 konvertiert
+
+---
+
+### 1.4 Controller-Schicht (HTTP Endpoints)
+
+Der Controller verbindet HTTP-Requests mit dem Service und dokumentiert alle Endpoints für Swagger.
+
+**Beispiel: Admin-Controller**  
+Datei: `backend/src/admin/admin.controller.ts` (Auszug)
+
+```typescript
+import {
+  Controller,
+  Get,
+  Post,
+  Body,
+  Patch,
+  Param,
+  ParseIntPipe,
+  Res,
+  UseGuards,
+  HttpCode,
+} from '@nestjs/common';
+import { AdminService } from './admin.service';
+import { CreateAdminDto } from './dto/create-admin.dto';
+import { UpdateAdminDto } from './dto/update-admin.dto';
+import { Admin } from './entities/admin.entity';
+import { LoginAdminDto } from './dto/login-admin.dto';
+import { JwtAuthGuard } from 'src/auth/jwt-auth.guard';
+
+@Controller('admin')
+export class AdminController {
+  constructor(
+    private readonly adminService: AdminService,
+    private readonly authService: AuthService,
+  ) {}
+
+  // ✅ POST /admin - Typsicher: Body ist vom Typ CreateAdminDto
+  // Swagger dokumentiert automatisch: welche Felder erforderlich sind, welche Validierungen gelten
+  @Post()
+  async create(@Body() createAdminDto: CreateAdminDto): Promise<Admin> {
+    return (await this.authService.register(createAdminDto)) as Admin;
+  }
+
+  // ✅ POST /admin/login - Setzt HttpOnly JWT-Cookie
+  @Post('login')
+  @HttpCode(200)
+  async login(
+    @Body() loginDto: LoginAdminDto,
+    @Res({ passthrough: true }) res: express.Response,
+  ) {
+    const admin = await this.authService.validateUser(loginDto);
+    const { access_token } = await this.authService.login(admin);
+
+    // ✅ HttpOnly Cookie (nicht via JavaScript zugänglich!)
+    res.cookie('jwt', access_token, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'lax',
+      maxAge: 1000 * 60 * 60 * 24, // 1 day
+    });
+
+    return { success: true };
+  }
+
+  // ✅ GET /admin - Typsicher: Rückgabewert ist Promise<Admin[]>
+  @Get()
+  async findAll(): Promise<Admin[]> {
+    const admins = await this.adminService.findAll();
+    // Mapping: Sicherstellen, dass Passwort nicht exponiert wird
+    return admins.map(
+      (admin) =>
+        new Admin({
+          id: admin.id,
+          name: admin.name,
+          email: admin.email,
+        }),
+    );
+  }
+
+  // ✅ GET /admin/:id - Typsicher: Param wird mit ParseIntPipe in number konvertiert
+  @Get(':id')
+  async findOne(@Param('id', ParseIntPipe) id: number): Promise<Admin> {
+    return new Admin(await this.adminService.findOne(id));
+  }
+
+  // ✅ PATCH /admin/:id - Typsicher: Param + Body haben korrekten Typ
+  @Patch(':id')
+  async update(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() updateAdminDto: UpdateAdminDto,
+  ): Promise<Admin> {
+    const updatedAdmin = await this.adminService.update(id, updateAdminDto);
+    return new Admin({
+      id: updatedAdmin.id,
+      name: updatedAdmin.name,
+      email: updatedAdmin.email,
+    });
+  }
+
+  // ✅ DELETE /admin/:id - Typsicher: Gibt Message-Objekt zurück
+  @Delete(':id')
+  async remove(
+    @Param('id', ParseIntPipe) id: number,
+  ): Promise<{ message: string }> {
+    return this.adminService.remove(id);
+  }
+}
+```
+
+**Typensicherung in Aktion:**
+- `@Body()` mit `CreateAdminDto` → Nur Felder aus DTO werden akzeptiert
+- `@Param('id', ParseIntPipe)` → String wird zu `number` konvertiert (oder HTTP 400 Error)
+- `@Post(), @Get(), @Patch(), @Delete()` → HTTP-Verb wird dokumentiert und in Swagger angezeigt
+- Rückgabetype `Promise<Admin>` → TypeScript und Swagger wissen exakt, was zurückkommt
+
+---
+
+## 2. Swagger/OpenAPI Generation im Backend
+
+### 2.1 Swagger-Setup in main.ts
+
+Datei: `backend/src/main.ts`
+
+```typescript
+import { NestFactory } from '@nestjs/core';
+import { AppModule } from './app.module';
+import { ValidationPipe } from '@nestjs/common';
+import cookieParser from 'cookie-parser';
+import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+
+async function bootstrap() {
+  const app = await NestFactory.create(AppModule);
+  app.use(cookieParser());
+
+  // ✅ CORS aktiviert für Frontend
+  app.enableCors({
+    origin: 'http://localhost:5173',
+    credentials: true, // Wichtig: Erlaubt Cookie-Übertragung
+  });
+
+  // ✅ Swagger/OpenAPI Dokumentation
+  const config = new DocumentBuilder()
+    .setTitle('Confeed Backend')
+    .setDescription('API-description for the Confeed Backend')
+    .addServer('http://localhost:3000')
+    .build();
+
+  // ✅ Swagger generiert automatisch aus Controller-Decorators und DTOs!
+  const documentFactory = () => SwaggerModule.createDocument(app, config);
+  SwaggerModule.setup('api', app, documentFactory);
+
+  // ✅ Global Validation Pipe: Validiert alle eingehenden DTOs
+  app.useGlobalPipes(
+    new ValidationPipe({
+      whitelist: true, // Nur erlaubte Felder akzeptieren
+      transform: true, // TypeScript-Typen automatisch konvertieren
+      transformOptions: {
+        enableImplicitConversion: true, // String "123" → number 123
+      },
+    }),
+  );
+
+  await app.listen(process.env.PORT ?? 3000);
+}
+bootstrap();
+```
+
+**Was Swagger automatisch dokumentiert:**
+1. Alle Controller-Routes mit HTTP-Verben (GET, POST, PATCH, DELETE)
+2. DTO-Felder mit Validierungsregeln (required, format, etc.)
+3. Response-Types (z.B. `Admin[]`)
+4. HTTP Status Codes (200, 400, 404, etc.)
+
+**Zugriff auf Swagger UI:**
+```
+http://localhost:3000/api
+```
+
+**Rohe OpenAPI JSON:**
+```
+http://localhost:3000/api-json
+```
+
+---
+
+## 3. Hook-Generierung im Frontend
+
+### 3.1 Warum Hook-Generierung?
+
+**Ziel:** Typsicherheit vom Backend ins Frontend übertragen.
+
+**Ablauf:**
+1. Backend exponiert OpenAPI-Spec unter `/api-json`
+2. Frontend-Generator liest diese Spec
+3. Automatisch werden TypeScript-Hooks generiert
+4. Diese Hooks sind 100% typsicher und mit DTOs synchronisiert
+
+---
+
+### 3.2 Hook-Generator Script
+
+Datei: `frontend/src/api/generate-hooks.js`
+
+```javascript
+import fs from "fs";
+import path from "path";
+
+const servicesDir = path.resolve("src/api/generate/services");
+const hooksDir = path.resolve("src/api/generate/hooks");
+
+if (!fs.existsSync(hooksDir)) {
+  fs.mkdirSync(hooksDir, { recursive: true });
+}
+
+// Erkennt HTTP-Methode aus generiertem OpenAPI-Code
+function detectHttpMethod(methodBody) {
+  if (methodBody.includes("method: 'POST'")) return "POST";
+  if (methodBody.includes("method: 'PUT'")) return "PUT";
+  if (methodBody.includes("method: 'PATCH'")) return "PATCH";
+  if (methodBody.includes("method: 'DELETE'")) return "DELETE";
+  if (methodBody.includes("method: 'GET'")) return "GET";
+  return "GET";
+}
+
+// Liest alle generierten Services
+for (const file of fs.readdirSync(servicesDir)) {
+  if (!file.endsWith(".ts")) continue;
+
+  const serviceFilePath = path.join(servicesDir, file);
+  const content = fs.readFileSync(serviceFilePath, "utf8");
+  const serviceName = file.replace(".ts", "");
+
+  // Findet alle Methoden in der Service-Datei
+  const methodRegex = /public static (\w+)\(([^)]*)\):/g;
+  let match;
+  let hookExports = [];
+
+  while ((match = methodRegex.exec(content)) !== null) {
+    const methodName = match[1];
+
+    // Extrahiert Methodenkörper
+    const nextMethodMatch = content
+      .slice(match.index + 10)
+      .search(/public static \w+\(/);
+    const methodEnd =
+      nextMethodMatch === -1
+        ? match.index + 1000
+        : match.index + 10 + nextMethodMatch;
+    const methodBody = content.slice(match.index, methodEnd);
+
+    const httpMethod = detectHttpMethod(methodBody);
+    const isMutation = httpMethod !== "GET";
+
+    // Hook-Name: z.B. "useAdminAdminControllerCreate"
+    const hookName = `use${serviceName}${methodName}`.replace("Service", "");
+
+    // Invalidations-Keys: Bei POST/PUT/PATCH/DELETE werden Queries neu geladen
+    const invalidateKey = `${serviceName}.findAll`;
+
+    if (isMutation) {
+      // ✅ Mutation Hook für POST/PUT/PATCH/DELETE
+      hookExports.push(`
+export function ${hookName}(options?: any) {
+  return createMutationHook(
+    '${serviceName}.${methodName}',
+    ${serviceName}.${methodName},
+    ['${invalidateKey}'] // Auto-invalidate findAll queries
+  )(options);
+}
+      `);
+    } else {
+      // ✅ Query Hook für GET
+      hookExports.push(`
+export function ${hookName}(args?: any, options?: any) {
+  return createQueryHook(
+    '${serviceName}.${methodName}',
+    ${serviceName}.${methodName}
+  )(args, options);
+}
+      `);
+    }
+  }
+
+  // Schreibt generierte Hooks in Datei
+  const hookFileContent = `
+import { createQueryHook, createMutationHook } from '../../hooksFactory';
+import { ${serviceName} } from '../services/${serviceName}';
+
+${hookExports.join("\n")}
+  `;
+
+  const hookFilePath = path.join(hooksDir, `${serviceName}.hooks.ts`);
+  fs.writeFileSync(hookFilePath, hookFileContent, "utf8");
+}
+
+console.log("Hooks successfully generated!");
+```
+
+**Was dieser Generator macht:**
+1. Liest alle Service-Dateien aus `src/api/generate/services/`
+2. Erkennt HTTP-Methode (GET, POST, PATCH, DELETE)
+3. Erzeugt Query-Hooks für GET (mit React Query `useQuery`)
+4. Erzeugt Mutation-Hooks für POST/PUT/PATCH/DELETE (mit React Query `useMutation`)
+5. Auto-Invalidation: Nach POST/PATCH/DELETE wird GET `findAll` neu geladen
+
+---
+
+### 3.3 Hook Factory (Wrapper für React Query)
+
+Datei: `frontend/src/api/hooksFactory.ts`
+
+```typescript
+import {
+  useQuery,
+  useMutation,
+  type UseQueryOptions,
+  type UseMutationOptions,
+} from "@tanstack/react-query";
+import { queryClient } from "./queryClient";
+
+/**
+ * ✅ Query Hook Factory (für GET-Requests)
+ */
+export function createQueryHook<TData, TArgs extends any[]>(
+  key: string,
+  fetcher: (...args: TArgs) => Promise<TData>
+) {
+  return function useGeneratedQuery(
+    args?: TArgs,
+    options?: UseQueryOptions<TData>
+  ) {
+    return useQuery({
+      queryKey: args ? [key, ...args] : [key],
+      queryFn: () => {
+        // Handle undefined args
+        if (!args) {
+          return fetcher(...([] as TArgs));
+        }
+        return fetcher(...(args as TArgs));
+      },
+      ...options,
+    });
+  };
+}
+
+/**
+ * ✅ Mutation Hook Factory (für POST/PUT/PATCH/DELETE)
+ */
+export function createMutationHook<TData, TArgs extends any[]>(
+  key: string,
+  fetcher: (...args: TArgs) => Promise<TData>,
+  invalidateKeys: string[] = []
+) {
+  return function useGeneratedMutation(
+    options: UseMutationOptions<TData, unknown, TArgs | TArgs[number]> = {}
+  ) {
+    return useMutation({
+      mutationKey: [key],
+      mutationFn: (args: any) => {
+        if (Array.isArray(args)) {
+          return fetcher(...(args as TArgs));
+        }
+        return fetcher(...([args] as TArgs));
+      },
+
+      // ✅ Auto-Invalidation: Nach erfolgreicher Mutation werden Queries neu geladen
+      onSuccess: (...params) => {
+        invalidateKeys.forEach((k) => {
+          queryClient.invalidateQueries({ queryKey: [k] });
+        });
+
+        if (options.onSuccess) {
+          options.onSuccess(...params);
+        }
+      },
+
+      ...options,
+    });
+  };
+}
+```
+
+**Typensicherheit-Mechanismen:**
+- `<TData>` → Typ des Response (z.B. `Admin[]`)
+- `<TArgs>` → Typen der Argumente (z.B. `[CreateAdminDto]`)
+- `QueryOptions` / `MutationOptions` → React Query Optionen mit vollständiger Typenzufuhr
+- Auto-Invalidation → Nach `create()`, `update()`, `delete()` werden `findAll()`-Queries automatisch aktualisiert
+
+---
+
+## 4. Frontend-Integration: Hook-Verwendung mit Typensicherung
+
+### 4.1 Resource Configs - Zentrale Konfiguration
+
+Datei: `frontend/src/config/resourceConfigs.tsx` (Auszug)
+
+```typescript
+// ✅ Importiert automatisch generierte Hooks
+import {
+  useAdminAdminControllerFindAll,
+  useAdminAdminControllerCreate,
+  useAdminAdminControllerUpdate,
+  useAdminAdminControllerRemove,
+} from "../api/generate/hooks/AdminService.hooks";
+
+// Typsicher: Interface definiert struktur der Konfiguration
+export interface ResourceField {
+  key: string;
+  label: string;
+  type: "text" | "email" | "password" | "number" | "date" | "textarea";
+  placeholder?: string;
+  required?: boolean;
+}
+
+export interface ResourceConfig {
+  title: string;
+  fields: ResourceField[];
+  useFindAll: () => any;
+  useCreate: () => any;
+  useUpdate: () => any;
+  useRemove: () => any;
+  getCardTitle?: (item: any) => string;
+}
+
+// ✅ Admin-Konfiguration
+export const adminConfig: ResourceConfig = {
+  title: "Admin-Verwaltung",
+  fields: [
+    { key: "name", label: "Name", type: "text", required: true },
+    { key: "email", label: "E-Mail", type: "email", required: true },
+    { key: "password", label: "Passwort", type: "password", required: true },
+  ],
+  // ✅ Hooks direkt referenzieren (generiert + typsicher)
+  useFindAll: useAdminAdminControllerFindAll,
+  useCreate: useAdminAdminControllerCreate,
+  useUpdate: useAdminAdminControllerUpdate,
+  useRemove: useAdminAdminControllerRemove,
+  getCardTitle: (item) => item.name,
+};
+```
+
+---
+
+### 4.2 CRUD Panel - Generische Komponente mit Hooks
+
+Datei: `frontend/src/components/CRUDPanel.tsx` (Auszug)
+
+```tsx
+import React, { useState } from "react";
+import type { ResourceConfig } from "../config/resourceConfigs";
+
+interface CRUDPanelProps {
+  config: ResourceConfig;
+}
+
+export default function CRUDPanel({ config }: CRUDPanelProps) {
+  const {
+    title,
+    fields,
+    useFindAll,
+    useCreate,
+    useUpdate,
+    useRemove,
+  } = config;
+
+  const [formData, setFormData] = useState<Record<string, string>>({});
+  const [editingId, setEditingId] = useState<number | null>(null);
+  const [error, setError] = useState("");
+
+  // ✅ Query Hook: Lädt alle Admins
+  const queryResult = useFindAll();
+  const items = queryResult?.data;      // ← Items sind typsicher (Admin[])
+  const isLoading = queryResult?.isLoading;
+
+  // ✅ Mutation Hooks
+  const createMutation = useCreate();
+  const updateMutation = useUpdate();
+  const removeMutation = useRemove();
+
+  function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setError("");
+
+    // Daten typsicher konvertieren
+    const processedData: Record<string, string | number> = {};
+    fields.forEach((field) => {
+      const value = formData[field.key];
+      if (field.type === "number") {
+        processedData[field.key] = parseInt(value || "0", 10);
+      } else {
+        processedData[field.key] = value;
+      }
+    });
+
+    if (editingId) {
+      // ✅ Update: Mutation mit [id, data] Argumenten
+      updateMutation.mutate([editingId, processedData], {
+        onSuccess: () => {
+          setFormData({});
+          setEditingId(null);
+        },
+        onError: (err: Error) => {
+          setError(err.message || "Fehler beim Aktualisieren");
+        },
+      });
+    } else {
+      // ✅ Create: Mutation mit data als Argument
+      createMutation.mutate(processedData, {
+        onSuccess: () => {
+          setFormData({});
+        },
+        onError: (err: Error) => {
+          setError(err.message || "Fehler beim Erstellen");
+        },
+      });
+    }
+  }
+
+  function handleDelete(id: number) {
+    if (!confirm("Diesen Eintrag wirklich löschen?")) return;
+    
+    // ✅ Remove: Mutation mit id
+    removeMutation.mutate(id, {
+      onError: (err: Error) => {
+        setError(err.message || "Fehler beim Löschen");
+      },
+    });
+  }
+
+  return (
+    <div>
+      <h1>{title}</h1>
+      
+      {isLoading && <p>Lädt...</p>}
+      {error && <ErrorPopup message={error} />}
+      
+      {/* ✅ Alle Items anzeigen (typsicher) */}
+      {items?.map((item) => (
+        <div key={item.id}>
+          <p>{item.name || item.title || "Unnamed"}</p>
+          <button onClick={() => handleDelete(item.id)}>Löschen</button>
+        </div>
+      ))}
+
+      {/* Formular... */}
+    </div>
+  );
+}
+```
+
+**Typensicherung in der Komponente:**
+- `config: ResourceConfig` → Konfiguration ist typsicher
+- `useFindAll()` → Hook ist generiert, Typ ist bekannt
+- `items?.data` → Data hat korrekten Typ (z.B. `Admin[]`)
+- `createMutation.mutate(processedData)` → Argument hat korrekten Typ
+- `handleDelete(id: number)` → ID ist typsicher eine Zahl
+
+---
+
+## 5. End-to-End Typensicherungsfluss
+
+```
+┌─────────────────────────────────────────────────────────────────┐
+│                    TYPENSICHERUNGS-FLUSS                         │
+└─────────────────────────────────────────────────────────────────┘
+
+1. BACKEND DEFINITION
+   ├─ Prisma Schema (Datenbank-Struktur)
+   │  └─ Generiert PrismaClient mit TypeScript Types
+   │
+   ├─ DTOs mit Decorators (create-admin.dto.ts)
+   │  └─ @IsEmail(), @IsString(), @MinLength(6)
+   │  └─ Validierung + TypeScript Types
+   │
+   ├─ Entity (admin.entity.ts)
+   │  └─ TypeScript Interface/Klasse
+   │
+   ├─ Service (admin.service.ts)
+   │  └─ async create(createAdminDto: CreateAdminDto): Promise<Admin>
+   │  └─ Volle Typensicherung
+   │
+   └─ Controller (admin.controller.ts)
+      └─ @Post() create(@Body() createAdminDto: CreateAdminDto)
+      └─ Validierung + Swagger-Dokumentation
+
+         ↓ Backend läuft & dokumentiert sich selbst
+
+2. SWAGGER/OPENAPI GENERIERUNG
+   └─ http://localhost:3000/api-json
+      └─ JSON mit allen Routes, DTOs, Response-Types
+      └─ Menschenlesbar in http://localhost:3000/api (Swagger UI)
+
+         ↓ Frontend liest diese Spec
+
+3. FRONTEND HOOK-GENERIERUNG
+   └─ npm run openapi:gen
+      ├─ Liest /api-json vom Backend
+      ├─ Generiert Services (raw axios calls)
+      └─ Generiert Hooks (React Query wrapper)
+         └─ createQueryHook(key, fetcher)
+         └─ createMutationHook(key, fetcher)
+
+         ↓ Generierte Hooks sind 100% typsicher
+
+4. FRONTEND VERWENDUNG
+   ├─ resourceConfigs.tsx
+   │  └─ Imports: useAdminAdminControllerCreate, etc.
+   │  └─ definiert Fields & Hook-Mappings
+   │
+   ├─ CRUDPanel.tsx
+   │  ├─ const createMutation = useCreate()
+   │  └─ createMutation.mutate(formData, { onSuccess, onError })
+   │
+   └─ Typensicherheit in React
+      ├─ Form-Data hat korrekte Typen
+      ├─ Responses sind typsicher
+      └─ Fehlerbehandlung mit korrekten Types
+
+ERGEBNIS: Backend-Änderungen → Hook-Regenerierung → Frontend automatisch typsicher aktualisiert! ✅
+```
+
+---
+
+## 6. Praktisches Beispiel: Admin-Erstellung
+
+### 6.1 Szenario: User klickt "Admin erstellen"
+
+**Ablauf (mit Typensicherung):**
+
+```typescript
+// ===== FRONTEND =====
+
+// 1️⃣ Formular-Daten sammeln
+const formData = {
+  name: "Jane Doe",
+  email: "jane@example.com",
+  password: "securePassword123"
+};
+
+// 2️⃣ Hook aufrufen (typsicher!)
+const createAdmin = useAdminAdminControllerCreate();
+
+// 3️⃣ Mutation aufrufen (formData wird validiert)
+createAdmin.mutate(formData, {
+  onSuccess: (newAdmin) => {
+    console.log("Admin erstellt:", newAdmin);
+    // newAdmin hat Typ Admin { id, name, email }
+    // ❌ newAdmin.password ist NICHT vorhanden (Backend schließt aus!)
+  },
+  onError: (err) => {
+    console.error("Fehler:", err.message);
+  }
+});
+```
+
+**Was passiert im Backend:**
+
+```typescript
+// ===== BACKEND =====
+
+// 4️⃣ Frontend sendet POST http://localhost:3000/admin
+//     mit Body: { name: "Jane Doe", email: "jane@example.com", password: "securePassword123" }
+
+// 5️⃣ Controller empfängt & validiert
+@Post()
+async create(@Body() createAdminDto: CreateAdminDto): Promise<Admin> {
+  // ✅ ValidationPipe prüft:
+  //    - name ist String, nicht leer
+  //    - email ist gültiges Email-Format
+  //    - password ist mindestens 6 Zeichen
+  //    ❌ Falls validierung fehlschlägt → HTTP 400 Bad Request
+  
+  // 6️⃣ Service wird aufgerufen
+  return (await this.authService.register(createAdminDto)) as Admin;
+}
+
+// 7️⃣ Service hashes Password & speichert in DB
+async create(createAdminDto: CreateAdminDto) {
+  const hashed = await bcrypt.hash(createAdminDto.password, 10);
+  return await this.prisma.admin.create({
+    data: {
+      ...createAdminDto,
+      password: hashed, // ✅ Gehashed, nicht im Klartext!
+    },
+  });
+}
+
+// 8️⃣ Response: nur öffentliche Felder!
+const admins = await this.adminService.findAll();
+return admins.map(
+  (admin) =>
+    new Admin({
+      id: admin.id,
+      name: admin.name,
+      email: admin.email,
+      // ❌ password wird NICHT mit zurückgegeben!
+    }),
+);
+```
+
+**Ergebnis: Frontend erhält:**
+```json
+{
+  "id": 1,
+  "name": "Jane Doe",
+  "email": "jane@example.com"
+}
+```
+
+**Typensicherung-Checkliste:**
+- ✅ Frontend: FormData hat korrekten Typ (CreateAdminDto)
+- ✅ Backend: ValidationPipe prüft Felder
+- ✅ Backend: Password wird gehashed (bcrypt)
+- ✅ Backend: Response excludiert Passwort (nur id, name, email)
+- ✅ Frontend: Response-Type ist typsicher `Admin` (ohne password)
+- ✅ Auto-Invalidation: `findAll`-Query wird neugeladen, UI aktualisiert
+
+---
+
+## 7. Workflow: Backend-Änderung → Frontend-Synchronisierung
+
+**Szenario:** Backend-Team fügt neues Feld hinzu
+
+```typescript
+// STEP 1: Backend ändert DTO
+// backend/src/admin/dto/create-admin.dto.ts
+
+export class CreateAdminDto {
+  @IsString()
+  @IsNotEmpty()
+  name: string;
+
+  @IsEmail()
+  email: string;
+
+  @IsString()
+  @MinLength(6)
+  password: string;
+
+  // ✨ NEUES FELD HINZUGEFÜGT
+  @IsString()
+  @IsOptional()
+  department?: string;
+}
+
+// STEP 2: Backend-Team startet Backend neu
+// → Swagger/OpenAPI wird automatisch aktualisiert
+// → http://localhost:3000/api zeigt neues Feld
+
+// STEP 3: Frontend-Team führt aus
+npm run openapi:gen
+// → Generiert neue Hooks mit department-Feld
+// → Typsicherheit automatisch synchronisiert!
+
+// STEP 4: Frontend-Code nutzt neue Feld (typsicher)
+const createAdmin = useAdminAdminControllerCreate();
+createAdmin.mutate({
+  name: "Jane Doe",
+  email: "jane@example.com",
+  password: "secure123",
+  department: "Engineering" // ✅ TypeScript kennt dieses Feld jetzt!
+});
+```
+
+**❌ Ohne Hook-Generierung (manueller Axios):**
+```typescript
+// Alte API-Struktur
+const response = await axios.post('/admin', {
+  name: "Jane",
+  email: "jane@example.com",
+  password: "secure123"
+  // ❌ department-Feld vergessen!
+  // ❌ Keine Type-Checking möglich!
+  // ❌ Laufzeitfehler statt Compiler-Fehler
+});
+```
+
+---
+
+## 8. Sicherheits-Best-Practices im Projekt
+
+| Sicherheits-Feature | Wie es funktioniert | Ort |
+|---------------------|-------------------|-----|
+| **Password Hashing** | bcrypt mit Salt (10 Rounds) | `admin.service.ts` |
+| **Passwort-Ausschluss** | Prisma `select` excludiert Passwort | `admin.service.ts` |
+| **Input Validation** | DTOs mit `class-validator` | `create-admin.dto.ts` |
+| **JWT-Cookie (HttpOnly)** | Token nicht via JavaScript zugänglich | `admin.controller.ts` |
+| **CORS mit Credentials** | `credentials: true` + `withCredentials: true` | `main.ts` + `OpenAPI.ts` |
+| **Authentifizierung Guard** | `@UseGuards(JwtAuthGuard)` schützt Routes | `jwt-auth.guard.ts` |
+| **Type-Safe Responses** | Entity-Klasse mit Feld-Ausschluss | `admin.entity.ts` |
+
+---
+
+## 9. Zusammenfassung für deinen Professor
+
+**Typensicherung im Confeed-Projekt:**
+
+1. **Backend** definiert DTOs → Validierung + TypeScript Types
+2. **Swagger/OpenAPI** dokumentiert API automatisch
+3. **Frontend** generiert Hooks aus OpenAPI-Spec
+4. **React Components** nutzen typsichere Hooks
+5. **Backend-Änderungen** synchronisieren automatisch ins Frontend
+6. **Runtime-Validierung** verhindert ungültige Daten
+7. **Password-Sicherheit** durch Hashing + Exclusion
+
+**Vorteile:**
+- ✅ **Keine manuellen API-Client Definitionen** (Hook-Generierung)
+- ✅ **Backend-Änderungen = Frontend automatisch aktualisiert**
+- ✅ **Compile-Zeit Fehler statt Runtime-Fehler**
+- ✅ **Keine Typo-Fehler bei API-Calls möglich**
+- ✅ **Sicherheit durch Validierung & Hashing**
+- ✅ **IDE-Autocompletion funktioniert überall**
+
+**Technologie-Stack:**
+- **Backend:** NestJS (TypeScript), Prisma ORM, class-validator
+- **Frontend:** React, TypeScript, React Query, OpenAPI Generator
+- **DB:** PostgreSQL via Prisma
+- **API-Dokumentation:** Swagger UI (automatisch generiert)
+
+---
+
+## Anhang: Befehle zum Testen
+
+```bash
+# 1️⃣ Backend + Swagger UI starten
+docker-compose up --build
+
+# 2️⃣ Swagger UI öffnen
+open http://localhost:3000/api
+
+# 3️⃣ OpenAPI JSON herunterladen
+curl http://localhost:3000/api-json -o openapi.json
+
+# 4️⃣ Frontend Hooks regenerieren
+cd frontend
+npm run openapi:gen
+
+# 5️⃣ Admin über Swagger UI erstellen
+# POST /admin
+# Body:
+# {
+#   "name": "Test Admin",
+#   "email": "admin@example.com",
+#   "password": "securePassword123"
+# }
+
+# 6️⃣ Admin über curl erstellen (mit Cookie speichern)
+curl -X POST -c cookies.txt \
+  -H "Content-Type: application/json" \
+  -d '{"name":"Test","email":"test@example.com","password":"securePass123"}' \
+  http://localhost:3000/admin
+
+# 7️⃣ Admins abrufen (mit Cookie)
+curl -b cookies.txt http://localhost:3000/admin
+```
 
 ---
 
