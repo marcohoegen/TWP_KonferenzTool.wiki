@@ -24,6 +24,7 @@
 ##  Projektziele:
 Das Ziel des Projekts ist die Entwicklung einer **modernen Webanwendung**, mit der Teilnehmende einer Konferenz anonym Feedback zu einzelnen Vorträgen abgeben können.
 Gleichzeitig soll es eine geschützte **Administrationsoberfläche** geben, über die Lehrende oder Veranstalter die Ergebnisse strukturiert auswerten können.
+
 ##  Use-case:
 Die Anwendung wird im Rahmen einer Hochschulkonferenz eingesetzt.
 Nach einem Vortrag scannen die Teilnehmenden einen QR-Code und erhalten Zugriff auf ein kurzes Bewertungsformular.
@@ -51,8 +52,8 @@ Die Teammitglieder übernehmen klar abgegrenzte Rollen, um Entwicklung, Dokument
 
 | **Name** | **Rolle / Verantwortungsbereich** | **Kernaufgaben** |
 |:--|:--|:--|
-| **Marco HögenDaniel Walker** | Backend-Entwicklung | API-Implementierung, Datenbankanbindung, Serverlogik |
-| **Simon Dittmar | Backend-Entwicklung | Schnittstellen, Authentifizierung, Testumgebung |
+| **Marco Högen Daniel Walker** | Backend-Entwicklung | API-Implementierung, Datenbankanbindung, Serverlogik |
+| **Simon Dittmar** | Backend-Entwicklung | Schnittstellen, Authentifizierung, Testumgebung |
 | **Paul Plonka** | Frontend-Entwicklung | UI-Implementierung, Komponentenlogik, Kommunikation mit API |
 | **Daniel Walker** | Frontend-Entwicklung | Layout, Responsivität, Performance optimierung |
 | **Erik Hinsche** | UI/UX-Design | Benutzerführung, Gestaltungskonzept, Mockups |
