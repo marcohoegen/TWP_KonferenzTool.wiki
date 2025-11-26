@@ -9,14 +9,15 @@
 
 ## Inhaltsverzeichnis
 
-1. [Projektüberblick](#projektüberblick)
-2. [Architektur & Systemdesign](#architektur-systemdesign)
-3. [Backend-Architektur](#backend-architektur)
-4. [Frontend-Architektur](#frontend-architektur)
-5. [Datenbank-Schema](#datenbank-schema)
-6. [API-Dokumentation](#api-dokumentation)
-7. [Authentifizierung](#authentifizierung)
-8. [Setup & Entwicklung](#setup--entwicklung)
+1. [Projektüberblick](Projektüberblick)
+2. [Architektur & Systemdesign](Architektur-&-Systemdesign)
+3. [Backend-Architektur](Backend-Architektur)
+4. [Frontend-Architektur](Frontend-Architektur)
+5. [Datenbank-Schema](Datenbank-Schema)
+6. [API-Dokumentation](API-Dokumentation)
+7. [Authentifizierung](Authentifizierung)
+8. [Setup & Entwicklung](Setup-&-Entwicklung)
+
 
 ---
 
