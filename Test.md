@@ -1,4 +1,12 @@
-# Confeed - Quellcode-Dokumentation
+📋 Home
+├── 📖 Getting Started
+├── 🔧 Backend
+├── 🎨 Frontend
+├── 💾 Datenbank
+├── 📡 API
+├── 🔐 Sicherheit
+├── 🚀 Deployment
+└── ✨ Contributing# Confeed - Quellcode-Dokumentation
 
 **Projekt:** Selbst-gehostete Konferenz-Feedback-Plattform  
 **Stack:** React (Vite) + NestJS + PostgreSQL + Prisma ORM  
@@ -9,155 +17,254 @@
 
 ## Inhaltsverzeichnis
 
-### 1. [Projektüberblick](#projektüberblick)
-   - [Zweck](#zweck)
-   - [3-Schichten Architektur](#3-schichten-architektur)
-   - [Hauptfunktionen](#hauptfunktionen)
+> **Hinweis:** Diese Dokumentation ist für die GitHub Wiki optimiert. Jeder Abschnitt kann als separate Wiki-Seite verwendet werden.
 
-### 2. [Backend-Architektur](#backend-architektur)
-   - [Technologie-Stack](#technologie-stack)
-   - [Modulstruktur](#modulstruktur)
-     - [Admin-Modul](#1-admin-modul-backendsrcadmin)
-     - [Auth-Modul](#2-auth-modul-backendsrcauth)
-     - [Conference-Modul](#3-conference-modul-backendsrcconference)
-     - [User-Modul](#4-user-modul-backendsrcuser)
-     - [Presentation-Modul](#5-presentation-modul-backendsrcpresentation)
-     - [Rating-Modul](#6-rating-modul-backendsrcrating)
-     - [Prisma-Modul](#7-prisma-modul-backendsrcprisma)
-   - [NestJS-Patterns](#nestjs-patterns)
-     - [Dependency Injection](#dependency-injection)
-     - [Validierung & DTOs](#validierung--dtos)
-     - [Error Handling](#error-handling)
-     - [Password Hashing](#password-hashing)
+### 📖 Hauptkapitel
 
-### 2b. [Typensicherheit & Swagger/OpenAPI](#typensicherheit--swaggeropenapi)
-   - [Warum Typensicherheit wichtig ist](#warum-typensicherheit-wichtig-ist)
-   - [Swagger/OpenAPI Decorators](#swaggeropenapi-decorators)
-   - [DTO Pattern (Data Transfer Object)](#dto-pattern-data-transfer-object)
-   - [Entity Classes](#entity-classes)
-   - [Type-Safe Query Building mit Prisma](#type-safe-query-building-mit-prisma)
+1. **[Projektüberblick](#projektüberblick)** - Start here
+2. **[Architektur](#architektur)** - Technische Struktur
+3. **[Backend-Entwicklung](#backend-entwicklung)** - NestJS & TypeScript
+4. **[Frontend-Entwicklung](#frontend-entwicklung)** - React & API Integration
+5. **[Datenbank](#datenbank)** - PostgreSQL & Prisma
+6. **[API Reference](#api-reference)** - Alle Endpoints
+7. **[Authentifizierung & Sicherheit](#authentifizierung--sicherheit)** - JWT & Auth
+8. **[Development](#development)** - Setup & Deployment
+9. **[Best Practices](#best-practices)** - Code Patterns
 
-### 2c. [Module & Dependency Injection](#module--dependency-injection)
-   - [Module Pattern (NestJS)](#module-pattern-nestjs)
+---
 
-### 2d. [Validierungs-Pipeline](#validierungs-pipeline)
-   - [Complete Validation Chain](#complete-validation-chain)
-   - [Class-Validator Decorators (Übersicht)](#class-validator-decorators-übersicht)
+### 📍 Projektüberblick
+**Für:** Neue Entwickler, Projekt-Überblick  
+**Lesung ca.:** 5-10 Minuten
 
-### 2e. [Error Handling & Exception Handling](#error-handling--exception-handling)
-   - [Exception Hierarchy](#exception-hierarchy)
-   - [Error Handling Pattern](#error-handling-pattern)
+- [Zweck](#zweck)
+- [3-Schichten Architektur](#3-schichten-architektur)
+- [Hauptfunktionen](#hauptfunktionen)
 
-### 2f. [Prisma Best Practices](#prisma-best-practices)
-   - [Schema Versioning & Migrations](#schema-versioning--migrations)
-   - [Query Optimization](#query-optimization)
-   - [Cascade Delete Safety](#cascade-delete-safety)
+---
 
-### 3. [Frontend-Architektur](#frontend-architektur)
-   - [Technologie-Stack](#technologie-stack-1)
-   - [Projektstruktur](#projektstruktur)
-   - [Routing](#routing)
-   - [API-Integration (Auto-generierte Hooks)](#api-integration-auto-generierte-hooks)
-     - [Hook-Generierungs-Workflow](#hook-generierungs-workflow)
-     - [Hook-Naming-Konvention](#hook-naming-konvention)
-     - [Wichtige Hook-Details](#wichtige-hook-details)
-     - [Hooks nach Backend-API-Änderungen regenerieren](#hooks-nach-backend-api-änderungen-regenerieren)
-   - [Responsive Design](#responsive-design)
-   - [Komponenten-Struktur](#komponenten-struktur)
-     - [Common Components (Wiederverwendbar)](#common-components-wiederverwendbar)
-     - [Custom Components](#custom-components)
-     - [Page Components](#page-components)
+### 🏗️ Architektur
+**Für:** Systemverständnis, Deployment  
+**Lesung ca.:** 10-15 Minuten
 
-### 4. [Datenbank-Schema](#datenbank-schema)
-   - [Prisma-Modelle](#prisma-modelle)
-     - [Admin](#admin)
-     - [AdminPasswordTest](#adminpasswordtest)
-     - [Conference](#conference)
-     - [User](#user)
-     - [Presentation](#presentation)
-     - [Rating](#rating)
-   - [Entity Relationship Diagram (ERD)](#entity-relationship-diagram-erd)
-   - [Datenbankbeziehungen](#datenbankbeziehungen)
+**Struktur & Overview:**
+- [3-Schichten Architektur](#3-schichten-architektur)
+- [Kommunikationsfluss](#kommunikationsfluss)
 
-### 5. [API-Dokumentation](#api-dokumentation)
-   - [Basis-URL](#basis-url)
-   - [Admin-Endpoints](#admin-endpoints)
-     - [Admin registrieren](#admin-registrieren)
-     - [Admin anmelden](#admin-anmelden)
-     - [Aktuellen Admin abrufen](#aktuellen-admin-abrufen)
-     - [Alle Admins auflisten](#alle-admins-auflisten)
-     - [Admin abrufen](#admin-abrufen)
-     - [Admin aktualisieren](#admin-aktualisieren)
-     - [Admin löschen](#admin-löschen)
-     - [Admin abmelden](#admin-abmelden)
-   - [Conference-Endpoints](#conference-endpoints)
-     - [Konferenz erstellen](#konferenz-erstellen)
-     - [Alle Konferenzen](#alle-konferenzen)
-     - [Konferenz abrufen](#konferenz-abrufen)
-     - [Konferenz aktualisieren](#konferenz-aktualisieren)
-     - [Konferenz löschen](#konferenz-löschen)
-   - [User-Endpoints](#user-endpoints)
-     - [Benutzer erstellen](#benutzer-erstellen)
-     - [Benutzer anmelden (mit Code)](#benutzer-anmelden-mit-code)
-     - [Alle Benutzer](#alle-benutzer)
-     - [Benutzer abrufen](#benutzer-abrufen)
-     - [Benutzer aktualisieren](#benutzer-aktualisieren)
-     - [Benutzer löschen](#benutzer-löschen)
-   - [Presentation-Endpoints](#presentation-endpoints)
-     - [Präsentation erstellen](#präsentation-erstellen)
-     - [Alle Präsentationen](#alle-präsentationen)
-     - [Präsentation abrufen](#präsentation-abrufen)
-     - [Präsentation aktualisieren](#präsentation-aktualisieren)
-     - [Präsentation löschen](#präsentation-löschen)
-   - [Rating-Endpoints](#rating-endpoints)
-     - [Bewertung erstellen](#bewertung-erstellen)
-     - [Alle Bewertungen](#alle-bewertungen)
-     - [Bewertung abrufen](#bewertung-abrufen)
-     - [Bewertung aktualisieren](#bewertung-aktualisieren)
-     - [Bewertung löschen](#bewertung-löschen)
+---
 
-### 6. [Authentifizierung](#authentifizierung)
-   - [JWT & Cookie-basierter Flow](#jwt--cookie-basierter-flow)
-   - [Sicherheits-Features](#sicherheits-features)
-   - [JWT-Payload](#jwt-payload)
+### 🔧 Backend-Entwicklung
+**Für:** Backend-Entwickler  
+**Lesung ca.:** 30-45 Minuten
 
-### 7. [Setup & Entwicklung](#setup--entwicklung)
-   - [Systemanforderungen](#systemanforderungen)
-   - [Entwicklungs-Setup](#entwicklungs-setup)
-     - [1. Repository klonen](#1-repository-klonen)
-     - [2. Umgebungsvariablen konfigurieren](#2-umgebungsvariablen-konfigurieren)
-     - [3. Docker-Container starten](#3-docker-container-starten)
-     - [4. Datenbank initialisieren](#4-datenbank-initialisieren)
-     - [5. Optional: Datenbank mit Test-Daten seeden](#5-optional-datenbank-mit-test-daten-seeden)
-   - [Hot-Reload](#hot-reload)
-   - [Prisma-Befehle](#prisma-befehle)
-     - [Neue Migration erstellen](#neue-migration-erstellen)
-     - [Migrations-Status prüfen](#migrations-status-prüfen)
-     - [Prisma Studio öffnen](#prisma-studio-öffnen)
-   - [Frontend Hook-Regenerierung](#frontend-hook-regenerierung)
-   - [Testing](#testing)
-     - [Backend-Unit-Tests](#backend-unit-tests)
-     - [Backend-E2E-Tests](#backend-e2e-tests)
-     - [Frontend-Tests](#frontend-tests)
-   - [Build für Production](#build-für-production)
-     - [Frontend](#frontend)
-     - [Backend](#backend)
-     - [Docker-Compose für Production](#docker-compose-für-production)
-   - [Debugging](#debugging)
-     - [Backend-Logs](#backend-logs)
-     - [Frontend-Logs](#frontend-logs)
-     - [Datenbank-Verbindung prüfen](#datenbank-verbindung-prüfen)
-     - [JWT-Token dekodieren](#jwt-token-dekodieren)
-   - [Häufige Probleme](#häufige-probleme)
-   - [Windows-Spezifische Befehle (PowerShell)](#windows-spezifische-befehle-powershell)
-   - [Deployment-Checkliste](#deployment-checkliste)
+#### Grundlagen
+- [Technologie-Stack (Backend)](#technologie-stack)
+- [Modulstruktur Übersicht](#modulstruktur)
 
-### 8. [Best Practices](#best-practices)
-   - [Backend](#backend)
-   - [Frontend](#frontend)
-   - [Datenbank](#datenbank)
+#### Module & Services
+- [Admin-Modul](#1-admin-modul-backendsrcadmin)
+- [Auth-Modul](#2-auth-modul-backendsrcauth)
+- [Conference-Modul](#3-conference-modul-backendsrcconference)
+- [User-Modul](#4-user-modul-backendsrcuser)
+- [Presentation-Modul](#5-presentation-modul-backendsrcpresentation)
+- [Rating-Modul](#6-rating-modul-backendsrcrating)
+- [Prisma-Modul](#7-prisma-modul-backendsrcprisma)
 
-### 9. [Zusätzliche Ressourcen](#zusätzliche-ressourcen)
+#### NestJS Patterns & Konzepte
+- [Dependency Injection](#dependency-injection)
+- [Validierung & DTOs](#validierung--dtos)
+- [Error Handling](#error-handling)
+- [Password Hashing](#password-hashing)
+
+#### Typensicherheit
+- [Warum Typensicherheit wichtig ist](#warum-typensicherheit-wichtig-ist)
+- [Swagger/OpenAPI Decorators](#swaggeropenapi-decorators)
+- [DTO Pattern (Data Transfer Object)](#dto-pattern-data-transfer-object)
+- [Entity Classes](#entity-classes)
+- [Type-Safe Query Building mit Prisma](#type-safe-query-building-mit-prisma)
+
+#### Erweiterte Konzepte
+- [Module & Dependency Injection Detail](#module--dependency-injection)
+- [Validierungs-Pipeline](#validierungs-pipeline)
+- [Class-Validator Decorators](#class-validator-decorators-übersicht)
+- [Exception Handling Detail](#error-handling--exception-handling)
+- [Prisma Best Practices](#prisma-best-practices)
+
+---
+
+### 🎨 Frontend-Entwicklung
+**Für:** Frontend-Entwickler  
+**Lesung ca.:** 25-35 Minuten
+
+#### Grundlagen
+- [Technologie-Stack (Frontend)](#technologie-stack-1)
+- [Projektstruktur](#projektstruktur)
+
+#### Navigation & Routing
+- [Routing Overview](#routing)
+
+#### API-Integration
+- [Auto-generierte Hooks - Workflow](#hook-generierungs-workflow)
+- [Hook-Naming-Konvention](#hook-naming-konvention)
+- [Hook Details & Tipps](#wichtige-hook-details)
+- [Hooks regenerieren](#hooks-nach-backend-api-änderungen-regenerieren)
+
+#### UI & Components
+- [Responsive Design](#responsive-design)
+- [Common Components](#common-components-wiederverwendbar)
+- [Custom Components](#custom-components)
+- [Page Components](#page-components)
+
+---
+
+### 💾 Datenbank
+**Für:** Datenbankentwickler, Datenbank-Admin  
+**Lesung ca.:** 15-20 Minuten
+
+#### Schema & Modelle
+- [Prisma-Modelle Übersicht](#prisma-modelle)
+  - [Admin Model](#admin)
+  - [Conference Model](#conference)
+  - [User Model](#user)
+  - [Presentation Model](#presentation)
+  - [Rating Model](#rating)
+
+#### Relationships
+- [Entity Relationship Diagram (ERD)](#entity-relationship-diagram-erd)
+- [Datenbankbeziehungen](#datenbankbeziehungen)
+
+#### Best Practices
+- [Schema Versioning & Migrations](#schema-versioning--migrations)
+- [Query Optimization](#query-optimization)
+- [Cascade Delete Safety](#cascade-delete-safety)
+
+---
+
+### 📡 API Reference
+**Für:** Frontend-Entwickler, API-Integration  
+**Lesung ca.:** 20-30 Minuten
+
+#### Basis-Informationen
+- [Basis-URL & Swagger UI](#basis-url)
+
+#### Endpoint-Dokumentation
+- [Admin-Endpoints](#admin-endpoints) (8 Endpoints)
+- [Conference-Endpoints](#conference-endpoints) (5 Endpoints)
+- [User-Endpoints](#user-endpoints) (6 Endpoints)
+- [Presentation-Endpoints](#presentation-endpoints) (5 Endpoints)
+- [Rating-Endpoints](#rating-endpoints) (5 Endpoints)
+
+---
+
+### 🔐 Authentifizierung & Sicherheit
+**Für:** Backend-Entwickler, Security-Review  
+**Lesung ca.:** 10-15 Minuten
+
+- [JWT & Cookie-basierter Flow](#jwt--cookie-basierter-flow)
+- [Sicherheits-Features](#sicherheits-features)
+- [JWT-Payload Struktur](#jwt-payload)
+
+---
+
+### 🚀 Development
+**Für:** Developer Environment Setup  
+**Lesung ca.:** 20-30 Minuten
+
+#### Setup
+- [Systemanforderungen](#systemanforderungen)
+- [Repository klonen bis Datenbank initialisieren](#entwicklungs-setup)
+
+#### Development Workflow
+- [Hot-Reload Setup](#hot-reload)
+- [Prisma-Befehle](#prisma-befehle)
+- [Frontend Hook-Regenerierung](#frontend-hook-regenerierung)
+
+#### Testing & Quality
+- [Testing](#testing)
+- [Debugging](#debugging)
+
+#### Deployment
+- [Build für Production](#build-für-production)
+- [Häufige Probleme & Lösungen](#häufige-probleme)
+- [Windows-Spezifische Befehle](#windows-spezifische-befehle-powershell)
+- [Deployment-Checkliste](#deployment-checkliste)
+
+---
+
+### ✨ Best Practices
+**Für:** Alle Entwickler  
+**Lesung ca.:** 10-15 Minuten
+
+- [Backend Best Practices](#backend)
+- [Frontend Best Practices](#frontend)
+- [Datenbank Best Practices](#datenbank)
+
+---
+
+### 📚 Zusätzliche Ressourcen
+**Für:** Weitere Information  
+
+- [External Links & Dokumentationen](#zusätzliche-ressourcen)
+
+---
+
+## 🗂️ Wiki-Struktur (Empfohlene Aufteilung)
+
+Für GitHub Wiki können diese Seiten erstellt werden:
+
+```
+📋 Home
+├── 📖 Getting Started
+│   ├── Projektüberblick
+│   ├── Architektur
+│   └── Entwicklungs-Setup
+│
+├── 🔧 Backend
+│   ├── Backend Übersicht
+│   ├── Module & Services
+│   ├── Typensicherheit & Swagger
+│   ├── Validierung & DTOs
+│   ├── Error Handling
+│   └── Prisma Guide
+│
+├── 🎨 Frontend
+│   ├── Frontend Übersicht
+│   ├── Routing & Navigation
+│   ├── API Integration (Hooks)
+│   ├── Components Guide
+│   └── Responsive Design
+│
+├── 💾 Datenbank
+│   ├── Schema Übersicht
+│   ├── Models & Relationships
+│   ├── Migrations
+│   └── Query Optimization
+│
+├── 📡 API
+│   ├── API Übersicht
+│   ├── Admin-Endpoints
+│   ├── Conference-Endpoints
+│   ├── User-Endpoints
+│   ├── Presentation-Endpoints
+│   └── Rating-Endpoints
+│
+├── 🔐 Sicherheit
+│   ├── Authentifizierung
+│   ├── JWT & Cookies
+│   └── Sicherheits-Features
+│
+├── 🚀 Deployment
+│   ├── Docker & Docker-Compose
+│   ├── Lokale Entwicklung
+│   ├── Production Build
+│   ├── Debugging & Troubleshooting
+│   └── Windows Setup
+│
+└── ✨ Contributing
+    └── Best Practices
+```
+
+---
 
 ---
 
