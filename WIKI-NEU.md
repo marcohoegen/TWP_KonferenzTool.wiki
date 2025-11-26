@@ -659,6 +659,113 @@ export function ButtonStandard({ children, onClick }: {
 - Verwenden `PageWithMenu` Wrapper für konsistentes Layout
 - Nutzen auto-generierte API-Hooks für Daten-Fetching
 
+**Swagger / OpenAPI — FE ↔ BE Schnittstelle**
+
+Kurzbeschreibung:
+- **Zweck:** Beschreibung und Nutzung der OpenAPI/Swagger-Spezifikation, die als Vertrags- und Integrationsschnittstelle zwischen Frontend und Backend dient.
+- **Ort:** Backend stellt die OpenAPI-Datei und die Swagger UI bereit (lokal während Entwicklung).
+
+**Zugriff**:
+- **Swagger UI:** `http://localhost:3000/api`
+- **OpenAPI JSON (raw):** `http://localhost:3000/api-json`
+
+**Wichtige Hinweise zur Architektur**:
+- **Frontend-Integration:** Das Frontend verwendet automatisch generierte React Query Hooks, welche aus der OpenAPI-Spezifikation erzeugt werden.
+- **Hook-Generator:** Im Frontend-Projekt läuft ein Script, das beim Start oder nach API-Änderungen ausgeführt werden muss: `cd frontend && npm run openapi:gen`.
+- **Generierte Dateien (Frontend):** `frontend/src/api/generate/` — hier liegen die `services`, `core/OpenAPI.ts` und `hooks`.
+
+**OpenAPI / Generator-Konfiguration**:
+- **BASE URL:** In `frontend/src/api/generate/core/OpenAPI.ts` ist die Basis-URL auf `http://localhost:3000` eingestellt.
+- **Mit Credentials:** `WITH_CREDENTIALS` muss auf `true` stehen, damit Cookies (JWT) mitgesendet werden.
+
+**Authentifizierung**:
+- **Cookie-basierter JWT:** Backend verwendet ein HTTP-only Cookie (`jwt`) zur Authentifizierung (nicht Authorization-Header).
+- **Frontend:** Muss Requests mit Credentials senden (`withCredentials: true`). Das ist in der OpenAPI-Konfiguration berücksichtigt.
+
+**Wie man die Hooks benutzt — Kurzbeispiele**
+- Query (GET) — Beispiel:
+
+```ts
+const { data, isLoading, error } = useAdminAdminControllerFindAll(undefined, undefined);
+```
+
+- Mutation (POST/PUT/PATCH/DELETE) — Beispiel:
+
+```ts
+const createAdmin = useAdminAdminControllerCreate();
+createAdmin.mutate({ name: 'Test', email: 't@test.de', password: 'geheim' });
+```
+
+- **Wichtig:** Bei Query-Hooks sind die Parameter optional, es kann aber erforderlich sein `undefined` zu übergeben, z. B. `useXxx(undefined, undefined)`.
+
+**Workflow: Wenn sich die API / DB ändert**
+1. Backend: Schema/Controller/DTOs anpassen (`backend/prisma/schema.prisma` bei DB-Änderungen).
+2. Migration (bei Prisma-Änderungen):
+
+```bash
+docker exec -it nest-backend npx prisma migrate dev --name <beschreibender-name>
+```
+
+3. Backend neu starten / Docker neu bauen falls nötig:
+
+```bash
+docker-compose down
+docker-compose up --build
+```
+
+4. Frontend: Hooks neu generieren:
+
+```bash
+cd frontend
+npm run openapi:gen
+```
+
+5. Frontend neu laden / Development-Server neu starten (falls nicht hot-reloaded).
+
+**Sicherheits- & Betriebs-Hinweise**
+- **Passwörter & sensible Felder:** Backend-Services nutzen `select` in Prisma-Queries, um sensible Felder (z. B. Passwort) nicht zurückzugeben.
+- **CORS & Cookies:** Damit Cookies funktionieren, müssen Backend-CORS und OpenAPI Axios-Konfiguration `withCredentials: true` unterstützen. `VITE_BACKEND_URL` in der Frontend-Env sollte auf `http://localhost:3000` zeigen.
+
+**Kurz: nützliche Befehle (macOS / zsh)**
+- Backend lokal + Swagger öffnen:
+
+```bash
+docker-compose up --build
+# Swagger UI: http://localhost:3000/api
+```
+
+- OpenAPI (raw) abrufen:
+
+```bash
+curl http://localhost:3000/api-json -o openapi.json
+```
+
+- Beispiel-Login (Cookie speichern) mit curl:
+
+```bash
+curl -X POST -c cookies.txt -H "Content-Type: application/json" \
+  -d '{"email":"admin@example.com","password":"secret"}' \
+  http://localhost:3000/admin/login
+
+# danach ein geschützter GET-Request mit Cookie:
+curl -b cookies.txt http://localhost:3000/admin
+```
+
+**Troubleshooting / Häufige Fehler**
+- **Hooks nicht aktualisiert:** Nach Backend-Änderungen immer `npm run openapi:gen` im `frontend` ausführen.
+- **Hot-reload Probleme:** Manche Änderungen erfordern `docker-compose up --build` (Frontend/Backend neu bauen).
+- **Cookie wird nicht gesetzt:** Prüfe Cookie-Einstellungen (`httpOnly`, `secure`, `sameSite`) und dass Frontend Requests `withCredentials` sendet.
+- **OpenAPI-Generator erkennt falsche HTTP-Verben:** Generator im Frontend isoliert Methodenkörper — bei ungewöhnlichem Code muss ggf. die Service-Datei manuell geprüft werden.
+
+**Weiteres / Einfügen ins GitHub-Wiki**
+- Kopiere den Inhalt dieser Datei und füge ihn als neue Wiki-Seite im Repository-Wiki ein, oder verlinke diese `docs/SWAGGER.md` direkt im Wiki.
+- Alternativ: Erstelle im Wiki eine Seite namens `Swagger` und füge die Abschnitte in Abschnitten (Access, Auth, Hooks, Workflow) ein.
+
+---
+Datei: `docs/SWAGGER.md` (im Repo) — du kannst sie direkt ins GitHub-Wiki kopieren oder als Referenz verlinken.
+
+Wenn du möchtest, kann ich: die Datei in eine Wiki-Seite pushen (wenn du Wiki-Repos enabled hast), oder ein kurzes PR-Template erstellen, das Maintainer zum Aktualisieren der Hooks erinnert.
+
 ---
 
 ## 5. Datenbank-Schema
