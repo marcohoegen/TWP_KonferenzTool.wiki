@@ -9,13 +9,155 @@
 
 ## Inhaltsverzeichnis
 
-1. [Projektüberblick](#projektüberblick)
-2. [Backend-Architektur](#backend-architektur)
-3. [Frontend-Architektur](#frontend-architektur)
-4. [Datenbank-Schema](#datenbank-schema)
-5. [API-Dokumentation](#api-dokumentation)
-6. [Authentifizierung](#authentifizierung)
-7. [Setup & Entwicklung](#setup--entwicklung)
+### 1. [Projektüberblick](#projektüberblick)
+   - [Zweck](#zweck)
+   - [3-Schichten Architektur](#3-schichten-architektur)
+   - [Hauptfunktionen](#hauptfunktionen)
+
+### 2. [Backend-Architektur](#backend-architektur)
+   - [Technologie-Stack](#technologie-stack)
+   - [Modulstruktur](#modulstruktur)
+     - [Admin-Modul](#1-admin-modul-backendsrcadmin)
+     - [Auth-Modul](#2-auth-modul-backendsrcauth)
+     - [Conference-Modul](#3-conference-modul-backendsrcconference)
+     - [User-Modul](#4-user-modul-backendsrcuser)
+     - [Presentation-Modul](#5-presentation-modul-backendsrcpresentation)
+     - [Rating-Modul](#6-rating-modul-backendsrcrating)
+     - [Prisma-Modul](#7-prisma-modul-backendsrcprisma)
+   - [NestJS-Patterns](#nestjs-patterns)
+     - [Dependency Injection](#dependency-injection)
+     - [Validierung & DTOs](#validierung--dtos)
+     - [Error Handling](#error-handling)
+     - [Password Hashing](#password-hashing)
+
+### 2b. [Typensicherheit & Swagger/OpenAPI](#typensicherheit--swaggeropenapi)
+   - [Warum Typensicherheit wichtig ist](#warum-typensicherheit-wichtig-ist)
+   - [Swagger/OpenAPI Decorators](#swaggeropenapi-decorators)
+   - [DTO Pattern (Data Transfer Object)](#dto-pattern-data-transfer-object)
+   - [Entity Classes](#entity-classes)
+   - [Type-Safe Query Building mit Prisma](#type-safe-query-building-mit-prisma)
+
+### 2c. [Module & Dependency Injection](#module--dependency-injection)
+   - [Module Pattern (NestJS)](#module-pattern-nestjs)
+
+### 2d. [Validierungs-Pipeline](#validierungs-pipeline)
+   - [Complete Validation Chain](#complete-validation-chain)
+   - [Class-Validator Decorators (Übersicht)](#class-validator-decorators-übersicht)
+
+### 2e. [Error Handling & Exception Handling](#error-handling--exception-handling)
+   - [Exception Hierarchy](#exception-hierarchy)
+   - [Error Handling Pattern](#error-handling-pattern)
+
+### 2f. [Prisma Best Practices](#prisma-best-practices)
+   - [Schema Versioning & Migrations](#schema-versioning--migrations)
+   - [Query Optimization](#query-optimization)
+   - [Cascade Delete Safety](#cascade-delete-safety)
+
+### 3. [Frontend-Architektur](#frontend-architektur)
+   - [Technologie-Stack](#technologie-stack-1)
+   - [Projektstruktur](#projektstruktur)
+   - [Routing](#routing)
+   - [API-Integration (Auto-generierte Hooks)](#api-integration-auto-generierte-hooks)
+     - [Hook-Generierungs-Workflow](#hook-generierungs-workflow)
+     - [Hook-Naming-Konvention](#hook-naming-konvention)
+     - [Wichtige Hook-Details](#wichtige-hook-details)
+     - [Hooks nach Backend-API-Änderungen regenerieren](#hooks-nach-backend-api-änderungen-regenerieren)
+   - [Responsive Design](#responsive-design)
+   - [Komponenten-Struktur](#komponenten-struktur)
+     - [Common Components (Wiederverwendbar)](#common-components-wiederverwendbar)
+     - [Custom Components](#custom-components)
+     - [Page Components](#page-components)
+
+### 4. [Datenbank-Schema](#datenbank-schema)
+   - [Prisma-Modelle](#prisma-modelle)
+     - [Admin](#admin)
+     - [AdminPasswordTest](#adminpasswordtest)
+     - [Conference](#conference)
+     - [User](#user)
+     - [Presentation](#presentation)
+     - [Rating](#rating)
+   - [Entity Relationship Diagram (ERD)](#entity-relationship-diagram-erd)
+   - [Datenbankbeziehungen](#datenbankbeziehungen)
+
+### 5. [API-Dokumentation](#api-dokumentation)
+   - [Basis-URL](#basis-url)
+   - [Admin-Endpoints](#admin-endpoints)
+     - [Admin registrieren](#admin-registrieren)
+     - [Admin anmelden](#admin-anmelden)
+     - [Aktuellen Admin abrufen](#aktuellen-admin-abrufen)
+     - [Alle Admins auflisten](#alle-admins-auflisten)
+     - [Admin abrufen](#admin-abrufen)
+     - [Admin aktualisieren](#admin-aktualisieren)
+     - [Admin löschen](#admin-löschen)
+     - [Admin abmelden](#admin-abmelden)
+   - [Conference-Endpoints](#conference-endpoints)
+     - [Konferenz erstellen](#konferenz-erstellen)
+     - [Alle Konferenzen](#alle-konferenzen)
+     - [Konferenz abrufen](#konferenz-abrufen)
+     - [Konferenz aktualisieren](#konferenz-aktualisieren)
+     - [Konferenz löschen](#konferenz-löschen)
+   - [User-Endpoints](#user-endpoints)
+     - [Benutzer erstellen](#benutzer-erstellen)
+     - [Benutzer anmelden (mit Code)](#benutzer-anmelden-mit-code)
+     - [Alle Benutzer](#alle-benutzer)
+     - [Benutzer abrufen](#benutzer-abrufen)
+     - [Benutzer aktualisieren](#benutzer-aktualisieren)
+     - [Benutzer löschen](#benutzer-löschen)
+   - [Presentation-Endpoints](#presentation-endpoints)
+     - [Präsentation erstellen](#präsentation-erstellen)
+     - [Alle Präsentationen](#alle-präsentationen)
+     - [Präsentation abrufen](#präsentation-abrufen)
+     - [Präsentation aktualisieren](#präsentation-aktualisieren)
+     - [Präsentation löschen](#präsentation-löschen)
+   - [Rating-Endpoints](#rating-endpoints)
+     - [Bewertung erstellen](#bewertung-erstellen)
+     - [Alle Bewertungen](#alle-bewertungen)
+     - [Bewertung abrufen](#bewertung-abrufen)
+     - [Bewertung aktualisieren](#bewertung-aktualisieren)
+     - [Bewertung löschen](#bewertung-löschen)
+
+### 6. [Authentifizierung](#authentifizierung)
+   - [JWT & Cookie-basierter Flow](#jwt--cookie-basierter-flow)
+   - [Sicherheits-Features](#sicherheits-features)
+   - [JWT-Payload](#jwt-payload)
+
+### 7. [Setup & Entwicklung](#setup--entwicklung)
+   - [Systemanforderungen](#systemanforderungen)
+   - [Entwicklungs-Setup](#entwicklungs-setup)
+     - [1. Repository klonen](#1-repository-klonen)
+     - [2. Umgebungsvariablen konfigurieren](#2-umgebungsvariablen-konfigurieren)
+     - [3. Docker-Container starten](#3-docker-container-starten)
+     - [4. Datenbank initialisieren](#4-datenbank-initialisieren)
+     - [5. Optional: Datenbank mit Test-Daten seeden](#5-optional-datenbank-mit-test-daten-seeden)
+   - [Hot-Reload](#hot-reload)
+   - [Prisma-Befehle](#prisma-befehle)
+     - [Neue Migration erstellen](#neue-migration-erstellen)
+     - [Migrations-Status prüfen](#migrations-status-prüfen)
+     - [Prisma Studio öffnen](#prisma-studio-öffnen)
+   - [Frontend Hook-Regenerierung](#frontend-hook-regenerierung)
+   - [Testing](#testing)
+     - [Backend-Unit-Tests](#backend-unit-tests)
+     - [Backend-E2E-Tests](#backend-e2e-tests)
+     - [Frontend-Tests](#frontend-tests)
+   - [Build für Production](#build-für-production)
+     - [Frontend](#frontend)
+     - [Backend](#backend)
+     - [Docker-Compose für Production](#docker-compose-für-production)
+   - [Debugging](#debugging)
+     - [Backend-Logs](#backend-logs)
+     - [Frontend-Logs](#frontend-logs)
+     - [Datenbank-Verbindung prüfen](#datenbank-verbindung-prüfen)
+     - [JWT-Token dekodieren](#jwt-token-dekodieren)
+   - [Häufige Probleme](#häufige-probleme)
+   - [Windows-Spezifische Befehle (PowerShell)](#windows-spezifische-befehle-powershell)
+   - [Deployment-Checkliste](#deployment-checkliste)
+
+### 8. [Best Practices](#best-practices)
+   - [Backend](#backend)
+   - [Frontend](#frontend)
+   - [Datenbank](#datenbank)
+
+### 9. [Zusätzliche Ressourcen](#zusätzliche-ressourcen)
 
 ---
 
@@ -419,21 +561,632 @@ constructor(private readonly prisma: PrismaService) {}
 ```
 
 #### Validierung & DTOs
-- Alle DTOs verwenden `class-validator` Decorators
-- Global Validation Pipe in `main.ts` mit `transform: true`
-- Automatische Konvertierung von ISO 8601 Datums-Strings zu Date-Objekten
 
-#### Error Handling
+**Workflow:**
+```
+HTTP Request
+    ↓
+Global Validation Pipe (main.ts)
+    ↓
+DTO Validierung (@IsEmail, @IsString, etc.)
+    ├─ class-validator decorators
+    ├─ Transformation (enableImplicitConversion: true)
+    ├─ Type Coercion (String → Number, etc.)
+    │
+    ▼
+✓ Validierter & Transformierter Request
+    ├─ Service erhält typsicheren Input
+    ├─ Keine Runtime-Type-Fehler
+    │
+    ▼
+Service Processing
+```
+
+**DTOs mit Validierungs-Decorators:**
+
 ```typescript
-if (!resource) {
-  throw new NotFoundException(`Resource with ID ${id} not found`);
+// create-admin.dto.ts
+export class CreateAdminDto {
+  @IsString()              // Type Guard
+  @IsNotEmpty()            // Nicht null/undefined
+  name: string;
+
+  @IsEmail()               // RFC 5322 Email-Format
+  email: string;
+
+  @IsString()
+  @MinLength(6)            // Passwort mind. 6 Zeichen
+  password: string;
 }
 ```
 
+**PartialType für Updates:**
+
+```typescript
+// update-admin.dto.ts
+export class UpdateAdminDto extends PartialType(CreateAdminDto) {}
+// Ergebnis: Alle Felder optional für PATCH-Requests
+```
+
+**TypeScript Type Safety:**
+
+```typescript
+// Service - 100% typsicher
+async create(createAdminDto: CreateAdminDto) {
+  // createAdminDto hat garantiert: name (string), email (string), password (string)
+  // TypeScript Compiler verhindert:
+  // - createAdminDto.invalidField
+  // - createAdminDto.email.toLowerCase() wenn email nicht existiert
+  // - Ungültige Property-Zugriffe
+}
+```
+
+#### Error Handling
+
+```typescript
+if (!admin) {
+  throw new NotFoundException(`Admin with ID ${id} not found`);
+  // HTTP 404 + JSON: { "message": "Admin with ID 1 not found", "error": "Not Found" }
+}
+```
+
+**NestJS Exception Hierarchy:**
+- `BadRequestException` → 400
+- `UnauthorizedException` → 401
+- `ForbiddenException` → 403
+- `NotFoundException` → 404
+- `InternalServerErrorException` → 500
+
 #### Password Hashing
+
 ```typescript
 import * as bcrypt from 'bcrypt';
-const hashed = await bcrypt.hash(password, 10);
+
+const hashed = await bcrypt.hash(password, 10);  // Cost factor: 10
+// Speichere `hashed` in der Datenbank, NIE das Passwort selbst
+
+// Beim Login:
+const match = await bcrypt.compare(inputPassword, hashedPasswordFromDB);
+// Vergleiche sicher ohne das Passwort auszugeben
+```
+
+---
+
+## Typensicherheit & Swagger/OpenAPI
+
+### Warum Typensicherheit wichtig ist
+
+**Problem ohne Typensicherheit:**
+```javascript
+// ❌ JavaScript - zur Laufzeit Fehler
+const admin = getAdmin();
+admin.email.toLowerCase();  // Error wenn email undefined!
+admin.invalidField;         // undefined - Code bricht später zusammen
+```
+
+**Lösung mit TypeScript + Decorators:**
+```typescript
+// ✓ TypeScript - Compiler-Fehler vor Laufzeit
+class Admin {
+  id: number;
+  email: string;
+}
+
+const admin: Admin = getAdmin();
+admin.email.toLowerCase();   // ✓ Kompiliert
+admin.invalidField;          // ✗ Compiler-Fehler - Feld existiert nicht!
+```
+
+### Swagger/OpenAPI Decorators
+
+Swagger Decorators dokumentieren die API automatisch und ermöglichen Typensicherheit:
+
+```typescript
+import { ApiOperation, ApiResponse, ApiParam, ApiBody, ApiTags } from '@nestjs/swagger';
+
+@ApiTags('admin')  // Gruppierung in Swagger UI
+@Controller('admin')
+export class AdminController {
+  
+  @Post()
+  @ApiOperation({ summary: 'Admin registrieren' })
+  @ApiBody({ type: CreateAdminDto })
+  @ApiResponse({ 
+    status: 201, 
+    description: 'Admin erfolgreich erstellt',
+    type: Admin 
+  })
+  @ApiResponse({ 
+    status: 400, 
+    description: 'Ungültige Input-Daten' 
+  })
+  async create(@Body() createAdminDto: CreateAdminDto): Promise<Admin> {
+    return await this.authService.register(createAdminDto);
+  }
+
+  @Get(':id')
+  @ApiOperation({ summary: 'Admin abrufen' })
+  @ApiParam({ 
+    name: 'id', 
+    type: 'number',
+    description: 'Admin ID'
+  })
+  @ApiResponse({ 
+    status: 200,
+    type: Admin 
+  })
+  @ApiResponse({ 
+    status: 404,
+    description: 'Admin nicht gefunden'
+  })
+  async findOne(@Param('id', ParseIntPipe) id: number): Promise<Admin> {
+    return await this.adminService.findOne(id);
+  }
+}
+```
+
+**Swagger Decorator-Effekte:**
+
+| Decorator | Funktion | Swagger UI Effect |
+|-----------|----------|------------------|
+| `@ApiTags('admin')` | Gruppierung | Endpoint-Kategorisierung |
+| `@ApiOperation({summary})` | Beschreibung | Endpoint-Titel |
+| `@ApiBody({type})` | Request-Schema | Request-Body-Beispiel |
+| `@ApiResponse({status, type})` | Response-Schema | Response-Dokumentation |
+| `@ApiParam({name, type})` | Path-Parameter | Parameter-Dokumentation |
+
+**Swagger UI bei `http://localhost:3000/api`:**
+```
+Alle Endpoints sind sichtbar mit:
+✓ Eingabefelder für Request-Body
+✓ Vorgegebene Request-Schemas (aus DTO)
+✓ Erwartete Response-Schemas
+✓ Try-it-out Button zum Live-Testen
+```
+
+### DTO Pattern (Data Transfer Object)
+
+**Warum DTOs?**
+
+```typescript
+// ❌ Ohne DTO - Keine Kontrolle über Input
+async create(@Body() data: any) {
+  // data könnte alles sein
+  // Keine Validierung
+  // Keine Type-Sicherheit
+}
+
+// ✓ Mit DTO - Vollständige Kontrolle
+async create(@Body() createAdminDto: CreateAdminDto) {
+  // createAdminDto hat garantiert die richtigen Felder
+  // Validierung automatisch
+  // Type-Sicherheit garantiert
+}
+```
+
+**DTO-Hierarchie:**
+
+```typescript
+// Base DTO - Für Create-Operationen
+export class CreateAdminDto {
+  @IsString()
+  @IsNotEmpty()
+  name: string;
+
+  @IsEmail()
+  email: string;
+
+  @IsString()
+  @MinLength(6)
+  password: string;
+}
+
+// Update DTO - Erbt von Create, macht alle Felder optional
+export class UpdateAdminDto extends PartialType(CreateAdminDto) {}
+
+// Login DTO - Spezialisierte DTO nur für Login
+export class LoginAdminDto {
+  @IsEmail()
+  email: string;
+
+  @IsString()
+  password: string;
+}
+
+// Response DTO - Was der Client zurückbekommt (ohne sensitive Daten)
+export class AdminResponseDto {
+  id: number;
+  name: string;
+  email: string;
+  // ❌ password ist NICHT hier - wird nicht gesendet!
+}
+```
+
+**DTO mit komplexen Validierungen:**
+
+```typescript
+import { IsOptional, IsArray, IsNumber, Min, Max } from 'class-validator';
+import { Type } from 'class-transformer';
+
+export class CreatePresentationDto {
+  @IsString()
+  @IsNotEmpty()
+  title: string;
+
+  @IsNumber()
+  @Min(1)                    // Agenda Position >= 1
+  agendaPosition: number;
+
+  @IsNotEmpty()
+  @IsNumber()
+  conferenceId: number;
+
+  @IsArray()
+  @IsOptional()              // Optional
+  @IsNumber({}, { each: true })  // Jedes Element muss Number sein
+  presenterIds?: number[];
+
+  @IsOptional()
+  @IsEnum(PresentationStatus)  // Nur bestimmte Werte erlaubt
+  status?: PresentationStatus;
+
+  @IsOptional()
+  @Type(() => Date)          // String → Date transformieren
+  startTime?: Date;
+
+  @IsOptional()
+  @Min(0)
+  @Max(100)
+  completionPercentage?: number;
+}
+```
+
+### Entity Classes
+
+Entities sind typsichere Repräsentationen der Datenbank-Modelle:
+
+```typescript
+// admin.entity.ts - Implements Prisma Model
+import { Admin as PrismaAdmin } from '@prisma/client';
+
+export class Admin implements PrismaAdmin {
+  id: number;
+  name: string;
+  email: string;
+  password: string;
+
+  constructor(partial: Partial<Admin>) {
+    Object.assign(this, partial);
+  }
+}
+```
+
+**Entity-Verwendung:**
+
+```typescript
+@Get(':id')
+async findOne(@Param('id', ParseIntPipe) id: number): Promise<Admin> {
+  const admin = await this.adminService.findOne(id);
+  return new Admin(admin);  // Transformiert zu Entity
+}
+```
+
+**Prisma ↔️ Entity ↔️ Response Flow:**
+
+```
+PostgreSQL Database
+    ↓
+Prisma Client (Type-safe)
+    ↓
+Raw Object { id: 1, name: "Max", email: "...", password: "..." }
+    ↓
+Entity Class (new Admin({...}))
+    ├─ Validierung
+    ├─ Type-Sicherheit
+    ├─ Constructor-Logik
+    │
+    ▼
+Serialized Response (JSON)
+```
+
+### Type-Safe Query Building mit Prisma
+
+```typescript
+// ✓ Type-safe - Compiler kennt alle verfügbaren Felder
+async findAll() {
+  return await this.prisma.admin.findMany({
+    select: {
+      id: true,           // ✓ Feld existiert
+      name: true,         // ✓ Feld existiert
+      email: true,        // ✓ Feld existiert
+      // password: true,  // ✗ Würde auf Compiler-Fehler hinweisen wenn gewünscht
+    },
+  });
+}
+
+// ❌ Nicht type-safe
+const query = `SELECT * FROM admin WHERE email = '${email}'`;
+// SQL-Injection Anfälligkeit!
+```
+
+**Best Practice: Immer `select` verwenden:**
+
+```typescript
+// ❌ Schlecht - Passwort wird exponiert
+const admin = await this.prisma.admin.findUnique({ where: { id } });
+// { id: 1, name: "Max", email: "...", password: "hashedPassword" }
+
+// ✓ Gut - Passwort ausgeschlossen
+const admin = await this.prisma.admin.findUnique({ 
+  where: { id },
+  select: { id: true, name: true, email: true }
+  // password: false ist implizit
+});
+// { id: 1, name: "Max", email: "..." }
+```
+
+---
+
+## Module & Dependency Injection
+
+### Module Pattern (NestJS)
+
+**Modul-Struktur:**
+
+```typescript
+@Module({
+  imports: [PrismaModule],           // Abhängigkeiten
+  controllers: [AdminController],    // HTTP-Handler
+  providers: [AdminService, AuthService],  // Business-Logik + Services
+  exports: [AdminService],           // Für andere Module zugänglich
+})
+export class AdminModule {}
+```
+
+**Modul-Abhängigkeiten (in `app.module.ts`):**
+
+```typescript
+@Module({
+  imports: [
+    ConfigModule.forRoot({ isGlobal: true }),  // .env Variablen
+    AdminModule,      // Admin CRUD
+    UserModule,       // Benutzer
+    ConferenceModule, // Konferenzen
+    PresentationModule, // Präsentationen
+    RatingModule,     // Bewertungen
+    AuthModule,       // Authentifizierung
+  ],
+  controllers: [AppController],
+  providers: [AppService],
+})
+export class AppModule {}
+```
+
+**Dependency Injection Flow:**
+
+```
+AdminModule
+    ├─ imports: [PrismaModule]
+    │   └─ PrismaService wird verfügbar
+    │
+    ├─ providers: [AdminService, AuthService]
+    │   ├─ AdminService
+    │   │   └─ constructor(private prisma: PrismaService) {}
+    │   │       └─ NestJS injiziert PrismaService automatisch
+    │   │
+    │   └─ AuthService
+    │       └─ constructor(private adminService: AdminService) {}
+    │           └─ NestJS injiziert AdminService automatisch
+    │
+    ├─ controllers: [AdminController]
+    │   └─ constructor(
+    │       private adminService: AdminService,
+    │       private authService: AuthService
+    │     ) {}
+    │       └─ NestJS injiziert beide Services automatisch
+    │
+    └─ exports: [AdminService]
+        └─ Andere Module können AdminService importieren
+```
+
+---
+
+## Validierungs-Pipeline
+
+### Complete Validation Chain
+
+```
+1. HTTP Request ankommt
+    ↓
+2. Global ValidationPipe (main.ts)
+   └─ Konfiguriert mit:
+      ├─ whitelist: true        // Unbekannte Properties entfernen
+      ├─ transform: true        // DTOs in Instanzen transformieren
+      ├─ enableImplicitConversion: true  // "1" → 1, "true" → true
+   │
+   ▼
+3. DTO-Dekoration wird gelesen
+   ├─ @IsEmail() - RFC 5322 Validator
+   ├─ @IsString() - Type Guard
+   ├─ @IsNotEmpty() - Null/Undefined Check
+   ├─ @MinLength(6) - String Länge
+   ├─ @IsNumber() - Numerisch
+   ├─ @IsArray() - Array Check
+   ├─ @IsEnum() - Enum Validierung
+   └─ @Type(() => Date) - Type Transformation
+   │
+   ▼
+4. Validierung durchgeführt
+   ├─ ✓ Alle Validatoren bestanden
+   │   └─ Request geht weiter zu Controller/Service
+   │
+   └─ ✗ Validierung fehlgeschlagen
+       └─ HTTP 400 Bad Request
+          {
+            "error": "Bad Request",
+            "message": [
+              "email must be an email",
+              "password must be longer than or equal to 6 characters"
+            ],
+            "statusCode": 400
+          }
+   │
+   ▼
+5. Controller erhält typsicheren Input
+   └─ createAdminDto: CreateAdminDto garantiert:
+      ├─ name: string (nicht null, nicht undefined)
+      ├─ email: valid email format
+      └─ password: mindestens 6 Zeichen
+
+6. Service-Verarbeitung
+   └─ Kann sicher annehmen:
+      ├─ Alle Felder haben korrekte Types
+      ├─ Alle Felder wurden validiert
+      └─ Keine Runtime-Type-Fehler möglich
+```
+
+### Class-Validator Decorators (Übersicht)
+
+```typescript
+// String Validierung
+@IsString()              // Muss String sein
+@IsNotEmpty()            // Nicht null/undefined/""
+@MinLength(6)            // Mindestens N Zeichen
+@MaxLength(50)           // Maximum N Zeichen
+@Matches(/^[a-z]+$/)     // Regex Match
+@IsEmail()               // Gültiges Email-Format
+
+// Number Validierung
+@IsNumber()              // Muss Number sein
+@Min(1)                  // Minimum Wert
+@Max(100)                // Maximum Wert
+@IsPositive()            // > 0
+@IsInt()                 // Integer (keine Dezimalzahlen)
+
+// Type Validierung
+@IsBoolean()             // true/false
+@IsDate()                // Date-Objekt
+@IsEnum(MyEnum)          // Nur bestimmte Werte
+@IsArray()               // Array
+@IsObject()              // Object
+
+// Bedingte Validierung
+@IsOptional()            // Kann fehlen, aber wenn vorhanden validieren
+@IsNotEmpty()            // Muss vorhanden sein
+@ValidateIf(o => o.field === 'value')  // Bedingte Validierung
+
+// Nested Validierung
+@ValidateNested()        // Nested Object validieren
+@Type(() => SubDto)      // Transformation für nested DTO
+```
+
+---
+
+## Error Handling & Exception Handling
+
+### Exception Hierarchy
+
+```typescript
+// ✓ NestJS Built-in Exceptions
+throw new BadRequestException('Invalid input');        // 400
+throw new UnauthorizedException('Invalid password');  // 401
+throw new ForbiddenException('Access denied');        // 403
+throw new NotFoundException('Resource not found');    // 404
+throw new ConflictException('Resource already exists'); // 409
+throw new InternalServerErrorException('Database error'); // 500
+
+// HTTP Response Format:
+{
+  "statusCode": 404,
+  "message": "Resource not found",
+  "error": "Not Found"
+}
+```
+
+### Error Handling Pattern
+
+```typescript
+@Get(':id')
+async findOne(@Param('id', ParseIntPipe) id: number): Promise<Admin> {
+  const admin = await this.adminService.findOne(id);
+  
+  if (!admin) {
+    // ✗ Falsch - nur string werfen
+    throw 'Admin not found';
+    
+    // ✓ Richtig - NestJS Exception
+    throw new NotFoundException(`Admin with ID ${id} not found`);
+  }
+  
+  return new Admin(admin);
+}
+
+// Response bei Error:
+// HTTP 404
+// {
+//   "statusCode": 404,
+//   "message": "Admin with ID 999 not found",
+//   "error": "Not Found"
+// }
+```
+
+---
+
+## Prisma Best Practices
+
+### Schema Versioning & Migrations
+
+```bash
+# Neue Migration erstellen
+docker exec -it nest-backend npx prisma migrate dev --name add_presentation_table
+
+# Das erstellt:
+# 1. SQL Migration File in migrations/
+# 2. Aktualisiert schema.prisma
+# 3. Regeneriert Prisma Client
+```
+
+### Query Optimization
+
+```typescript
+// ❌ N+1 Problem - Ineffizient
+const users = await this.prisma.user.findMany();
+for (const user of users) {
+  user.presentations = await this.prisma.presentation.findMany({
+    where: { presenters: { some: { id: user.id } } }
+  });
+}
+// 1 + N Queries!
+
+// ✓ Korrekt - Mit include/select
+const users = await this.prisma.user.findMany({
+  include: {
+    presentations: {
+      select: {
+        id: true,
+        title: true,
+        agendaPosition: true
+      }
+    }
+  }
+});
+// Nur 1 Query (mit JOIN)
+```
+
+### Cascade Delete Safety
+
+```prisma
+// ✗ Gefährlich - Admins können nicht gelöscht werden wenn Tests existieren
+model AdminPasswordTest {
+  id Int @id @default(autoincrement())
+  admin Admin @relation(fields: [adminId], references: [id])
+}
+
+// ✓ Sicher - Tests werden automatisch gelöscht
+model AdminPasswordTest {
+  id Int @id @default(autoincrement())
+  admin Admin @relation(fields: [adminId], references: [id], onDelete: Cascade)
+}
 ```
 
 ---
@@ -1676,3 +2429,4 @@ docker-compose down ; docker-compose up --build
 **Dokumentation Version:** 1.0  
 **Zuletzt aktualisiert:** 26. November 2025  
 **Status:** Vollständig
+
