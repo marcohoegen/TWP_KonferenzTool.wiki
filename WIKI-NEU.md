@@ -20,7 +20,7 @@
 
 ---
 
-# Projektüberblick
+# 1. Projektüberblick
 
 ##  Projektziele:
 Das Ziel des Projekts ist die Entwicklung einer **modernen Webanwendung**, mit der Teilnehmende einer Konferenz anonym Feedback zu einzelnen Vorträgen abgeben können.
@@ -73,7 +73,7 @@ Die Teammitglieder übernehmen klar abgegrenzte Rollen, um Entwicklung, Dokument
 | **E-Mail / GitHub Discussions** | formale Kommunikation, externe Abstimmung | bei Bedarf |
 
 
-### 2. Architektur & Systemdesign
+# 2. Architektur & Systemdesign
 
 ##  Schichten Architektur
 
@@ -217,7 +217,7 @@ User Sees Updated Content
 
 ---
 
-# Backend-Architektur
+# 3. Backend-Architektur
 
 ## Technologie-Stack
 - **Framework:** NestJS
@@ -489,7 +489,7 @@ const hashed = await bcrypt.hash(password, 10);
 
 ---
 
-## Frontend-Architektur
+## 4. Frontend-Architektur
 
 ### Technologie-Stack
 - **Framework:** React 18
@@ -661,7 +661,7 @@ export function ButtonStandard({ children, onClick }: {
 
 ---
 
-## Datenbank-Schema
+## 5. Datenbank-Schema
 
 ### Prisma-Modelle
 
@@ -861,7 +861,7 @@ model Rating {
 
 ---
 
-## API-Dokumentation
+## 6. API-Dokumentation
 
 ### Basis-URL
 - **Lokal:** `http://localhost:3000`
@@ -1378,7 +1378,7 @@ Response 200:
 
 ---
 
-## Authentifizierung
+## 7. Authentifizierung
 
 ### JWT & Cookie-basierter Flow
 
@@ -1452,7 +1452,7 @@ User-Flow:
 
 ---
 
-## Setup & Entwicklung
+## 8. Setup & Entwicklung
 
 ### Systemanforderungen
 - Docker & Docker Compose
