@@ -661,9 +661,9 @@ export function ButtonStandard({ children, onClick }: {
 - Verwenden `PageWithMenu` Wrapper für konsistentes Layout
 - Nutzen auto-generierte API-Hooks für Daten-Fetching
 
-## Swagger / OpenAPI:
+# Swagger / OpenAPI:
 
-# Swagger & Typensicherung - Kompakt
+##  Swagger & Typensicherung - Kompakt
 
 ## 1. Swagger & Backend-Typisierung
 
@@ -1110,12 +1110,11 @@ curl -X POST http://localhost:3000/admin \
 ERGEBNIS: Backend-Änderungen → Hook-Regenerierung → Frontend automatisch typsicher aktualisiert!
 
 
+5. Datenbank-Schema
 
-## 5. Datenbank-Schema
+Prisma-Modelle
 
-### Prisma-Modelle
-
-#### Admin
+Admin
 ```prisma
 model Admin {
   id    Int     @id @default(autoincrement())
