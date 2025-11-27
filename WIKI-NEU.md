@@ -193,11 +193,11 @@ PostgreSQL Database
      ├─► Query Execution
      ├─► Transaction Management
      ├─► Data Retrieval/Persistence
-     │
+     │ 
      ▼
 Response (JSON)
      │
-     ├─► HTTP 200/201/400/401/404
+     ├─► HTTP Response
      ├─► Set-Cookie (if login)
      │
      ▼
@@ -214,7 +214,7 @@ User Sees Updated Content
 - Admin-Verwaltung (Authentifizierung, CRUD-Operationen)
 - Konferenz-Verwaltung (Erstellen, Bearbeiten, Löschen)
 - Präsentationen mit mehreren Sprechern (n:m-Beziehung)
-- Benutzer-Bewertungen (Inhalt, Stil, Folien)
+- Feedback geben, Benutzer-Bewertungen (Inhalt, Stil, Folien)
 - Cookie-basierte JWT-Authentifizierung
 
 ---
