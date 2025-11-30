@@ -2175,3 +2175,63 @@ docker-compose down ; docker-compose up --build
 **Dokumentation Version:** 1.0  
 **Zuletzt aktualisiert:** 26. November 2025  
 **Status:** Vollständig
+
+**Architektur — Drei Schichten**
+
+Dieses Dokument beschreibt die Drei‑Schichten‑Architektur des Projekts und wie die Schichten in Docker‑Containern abgebildet werden. Es listet nicht jede einzelne Service/Module/Controller‑Datei auf, sondern beschreibt, dass entsprechende Module vorhanden sind und wo sie sich befinden.
+
+**Ziel:**: Klar dokumentieren, welche Schichten es gibt, welche Docker‑Container sie beherbergen, wie die Kommunikation erfolgt und welche wichtigen Start‑/Migrationsschritte nötig sind.
+
+**Übersicht**
+- **Präsentation (Frontend):** Enthält die React + Vite Oberfläche, läuft im Docker‑Container `frontend`. Stellt die Benutzeroberfläche bereit und kommuniziert per HTTP/HTTPS mit dem Backend.
+- **Anwendung (Backend):** NestJS‑Backend im Docker‑Container `nest-backend`. Implementiert Geschäftslogik, Authentifizierung, API‑Endpunkte. Das Backend ist modular aufgebaut (Module, Services, Controller existieren im `backend/src`), diese werden hier nicht einzeln aufgelistet.
+- **Daten (Persistence):** PostgreSQL‑Datenbank im Docker‑Container `db` (oder `postgres`). Prisma ORM verwaltet Schema und Migrationen (siehe `backend/prisma`).
+
+**Wichtige Container / Mapping (Kurz)**
+- **`frontend`**: baut aus `frontend/Dockerfile`, Port `5173` (exposed), Umgebungsvariable: `VITE_BACKEND_URL` (z.B. `http://nest-backend:3000` im Docker‑Netzwerk).
+- **`nest-backend`**: baut aus `backend/Dockerfile`, Port `3000` (exposed), Umgebungsvariablen: `DATABASE_URL`, `JWT_SECRET_KEY`, weitere ENV sind in `docker-compose.yml` konfiguriert. Enthält Prisma, Migrationen und die NestJS Modules/Services/Controller (nicht einzeln aufgeführt).
+- **`db` / `postgres`**: Image `postgres:<version>`, Port `5432`, persistente Volume‑Mounts für Daten.
+
+In der vorhandenen `docker-compose.yml` sind diese Dienste über ein internes Netzwerk verbunden. Volumes sorgen für Persistenz (z. B. `db_data`) und Quellcode‑Mounts erlauben Hot‑Reload in der Entwicklung (`./backend:/app`, `./frontend:/app`).
+
+**Kommunikation**
+- Frontend → Backend: HTTP(S) (API‑Aufrufe). Frontend nutzt die generierten React‑Query Hooks (OpenAPI) — `VITE_BACKEND_URL` bestimmt die Basis.
+- Backend → DB: via `DATABASE_URL` (Postgres). Prisma führt Migrationsbefehle in `backend/prisma` aus.
+- Authentifizierung: Cookie‑basierte JWT (httpOnly Cookie). Backend setzt Cookies (siehe `auth`‑Modul), Frontend verwendet sie durch `fetch`/axios mit Credentials.
+
+**Wichtige Pfade im Repository**
+- `frontend/` — React + Vite Anwendung, OpenAPI‑Hook‑Generator, `Dockerfile`.
+- `backend/` — NestJS Backend, Prisma Schema und Migrations in `backend/prisma`, `Dockerfile`.
+- `docker-compose.yml` — Orchestriert `frontend`, `nest-backend` und `postgres` sowie Volumes/Netzwerk.
+
+**Start‑ und Migrationsbefehle (Entwicklung, zsh)**
+```bash
+# Aufbau und Start aller Dienste
+docker-compose up --build
+
+# Falls Migrationen manuell angewendet werden müssen (im laufenden Backend‑Container):
+docker exec -it nest-backend npx prisma migrate deploy
+
+# Beim Entwickeln: ggf. Migration lokal anwenden
+docker exec -it nest-backend npx prisma migrate dev --name beschreibung
+
+# Hooks im Frontend neu erzeugen nach API/Schema Änderungen
+cd frontend && npm run openapi:gen
+```
+
+**Sicherheits- und Betriebs‑Hinweise**
+- In Produktion `NODE_ENV=production` setzen und im Backend Cookies mit `secure: true` konfigurieren.
+- `JWT_SECRET_KEY` und `DATABASE_URL` niemals in Repo commiten; in `.env` oder Secrets‑Store halten.
+- Ports: Achte auf Konflikte für `3000`, `5173`, `5432` auf dem Host.
+
+**Anmerkung zur Detaillierung**
+Im Backend‑Verzeichnis (`backend/src`) existieren Module, Services und Controller (z. B. `auth`, `admin`, `conference`, `presentation`, `rating`, `user`, `email`). Diese sind absichtlich hier nicht einzeln dokumentiert; stattdessen beschreibt dieses Dokument die Schichten und die Container‑Zuordnung. Wenn gewünscht, kann ein ergänzendes Inventar erzeugt werden, das jede Datei/Controller/Service auflistet.
+
+**Nächste Schritte / Vorschläge**
+- Optionales Diagramm (SVG/PlantUML) ergänzen, das Container, Ports und Netzwerkverbindungen visualisiert.
+- `README.md` um kurzen Abschnitt zur Architektur erweitern und auf `docs/architecture.md` verlinken.
+- Automatische Migration beim Containerstart: prüfen, ob `entrypoint`/Startscript Migrationen sicher ausführen darf.
+
+---
+Datei erstellt: `docs/architecture.md`
+
