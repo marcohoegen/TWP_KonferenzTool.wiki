@@ -80,8 +80,8 @@ Unser System läuft vollständig in Docker und besteht aus drei Containern: eine
 
 ```text
 ╔════════════════════════════════════════════════════════════════════════════╗
-║                     DOCKER-COMPOSE-UMGEBUNG                               ║
-║      (Services: frontend-service · backend-service · postgres-service)    ║
+║                     DOCKER-COMPOSE-UMGEBUNG                                ║
+║      (Services: frontend-service · backend-service · postgres-service)     ║
 ╚════════════════════════════════════════════════════════════════════════════╝
 
 ╔════════════════════════════════════════════════════════════════════════════╗
