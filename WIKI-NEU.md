@@ -31,7 +31,7 @@ Entwicklung eines webbasierten, anonymen Feedback-Tool für wissenschaftliche Ko
 Die Anwendung wird im Rahmen einer Hochschulkonferenz eingesetzt.
 Nach einem Vortrag scannen die Teilnehmenden einen QR-Code und erhalten Zugriff auf ein kurzes Bewertungsformular.
 Sie bewerten den Vortrag in drei Kategorien (Design, Inhalt, Vortrag) und können optional Kommentare hinterlassen.
-Die Veranstaltungsleitung oder der Professor loggt sich über den Hochschul-Account ein und sieht aggregierte Auswertungen, z. B. Durchschnittswerte, Anzahl der Rückmeldungen und Kommentare.
+Die Veranstaltungsleitung oder der Professor loggt sich über den Account ein und sieht aggregierte Auswertungen, z. B. Durchschnittswerte, Anzahl der Rückmeldungen und Kommentare.
 
 ##  Hauptfunktionen:
 
@@ -40,7 +40,7 @@ Die Veranstaltungsleitung oder der Professor loggt sich über den Hochschul-Acco
 | Nutzeranmeldung             | Teilnehmende melden sich an, bevor sie Feedback abgeben können               |
 | QR-Code-Zugang              | Schneller Zugang zum Formular durch Scannen eines QR-Codes                   |
 | Bewertungsformular          | Bereiche: Design, Inhalt, Präsentation                                       |
-| Bewertungsskalen            | Skala von 1–5 + optionales Kommentarfeld                                     |
+| Bewertungsskalen            | Skala von 1 - 5 + optionales Kommentarfeld                                     |
 | Datenschutz                 | Speicherung persönlicher Daten nur für Login, Feedback selbst ohne Klarnamen |
 | Admin-Login                 | Admin meldet sich über ein eigenes Konto im System an                        |
 | Dashboard                   | Ergebnisse werden übersichtlich in Diagrammen dargestellt                    |
@@ -68,20 +68,22 @@ Die Teammitglieder übernehmen klar abgegrenzte Rollen, um Entwicklung, Dokument
 | Kommunikationsmittel | Zweck | Häufigkeit |
 |:--|:--|:--|
 | **GitHub Issues & Wiki** | Aufgabenverwaltung, Versionsdokumentation | laufend |
-| **Microsoft Teams / Discord** | Teamkommunikation, Abstimmung im Alltag | täglich |
+| **Discord** | Teamkommunikation, Abstimmung im Alltag | täglich |
 | **wöchentliche Team-Meetings** | Fortschrittskontrolle, Aufgabenverteilung | 2× pro Woche |
 | **Meetings mit Betreuer:innen (EAH)** | Statusbericht, technische Entscheidungen | nach Bedarf |
-| **E-Mail / GitHub Discussions** | formale Kommunikation, externe Abstimmung | bei Bedarf |
 
 
 # 2. Architektur & Systemdesign
 
 ##  Schichten Architektur
-
+Unser System läuft vollständig in Docker und besteht aus drei Containern: einem PostgreSQL-Container für die Datenbank, einem Backend-Container mit NestJS und Prisma für API-Logik und Datenzugriff sowie einem Frontend-Container mit React/Vite und Tailwind, der über die REST-API des Backends kommuniziert; zusätzlich wird OpenAPI/Swagger genutzt, um die API zu dokumentieren und automatisch Frontend-Clients zu generieren.
 ╔════════════════════════════════════════════════════════════════════════════╗
 ║                             DOCKER CONTAINER (compose)                     ║
 ║   (Enthält: frontend-service · backend-service · postgres-service)         ║
 ╠════════════════════════════════════════════════════════════════════════════╣
+║                                    ▲                                       ║
+║                                    │                                       ║
+║                                    ▼                                       ║
 ╔════════════════════════════════════════════════════════════════════════════╗
 ║                          PRESENTATION LAYER                                ║
 ║                          (Frontend - React)                                ║
