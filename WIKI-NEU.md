@@ -83,7 +83,9 @@ Unser System läuft vollständig in Docker und besteht aus drei Containern: eine
 ║                     DOCKER-COMPOSE-UMGEBUNG                                ║
 ║      (Services: frontend-service · backend-service · postgres-service)     ║
 ╚════════════════════════════════════════════════════════════════════════════╝
-
+║                              ▲                                             ║
+║                              │                                             ║
+║                              ▼                                             ║
 ╔════════════════════════════════════════════════════════════════════════════╗
 ║                          PRESENTATION LAYER                                ║
 ║                          (Frontend – React)                                ║
