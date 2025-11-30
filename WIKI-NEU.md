@@ -25,21 +25,21 @@
 # 1. Projektüberblick
 
 ##  Projektziele:
-Das Ziel des Projekts ist die Entwicklung einer **modernen Webanwendung**, mit der Teilnehmende einer Konferenz anonym Feedback zu einzelnen Vorträgen abgeben können.
-Gleichzeitig soll es eine geschützte **Administrationsoberfläche** geben, über die Lehrende oder Veranstalter die Ergebnisse strukturiert auswerten können.
+Entwicklung eines webbasierten, anonymen Feedback-Tools für wissenschaftliche Konferenzen (I4CS 2026, Kopenhagen).
 
 ##  Use-case:
 Die Anwendung wird im Rahmen einer Hochschulkonferenz eingesetzt.
 Nach einem Vortrag scannen die Teilnehmenden einen QR-Code und erhalten Zugriff auf ein kurzes Bewertungsformular.
 Sie bewerten den Vortrag in drei Kategorien (Design, Inhalt, Vortrag) und können optional Kommentare hinterlassen.
 Die Veranstaltungsleitung oder der Professor loggt sich über den Hochschul-Account ein und sieht aggregierte Auswertungen, z. B. Durchschnittswerte, Anzahl der Rückmeldungen und Kommentare.
+
 ##  Hauptfunktionen:
 
 | Funktion                    | Beschreibung                                                                 |
 |-----------------------------|------------------------------------------------------------------------------|
 | Nutzeranmeldung             | Teilnehmende melden sich an, bevor sie Feedback abgeben können               |
 | QR-Code-Zugang              | Schneller Zugang zum Formular durch Scannen eines QR-Codes                   |
-| Mehrseitiges Formular       | Bereiche: Design, Inhalt, Präsentation                                       |
+| Bewertungsformular          | Bereiche: Design, Inhalt, Präsentation                                       |
 | Bewertungsskalen            | Skala von 1–5 + optionales Kommentarfeld                                     |
 | Datenschutz                 | Speicherung persönlicher Daten nur für Login, Feedback selbst ohne Klarnamen |
 | Admin-Login                 | Admin meldet sich über ein eigenes Konto im System an                        |
