@@ -80,7 +80,13 @@ Unser System läuft vollständig in Docker und besteht aus drei Containern: eine
 
 ##  Schichten Architektur
 
-```
+╔════════════════════════════════════════════════════════════════════════════╗
+║                          DOCKER COMPOSE SETUP                              ║
+║   (Enthält: frontend-service · backend-service · postgres-service)         ║
+╚════════════════════════════════════════════════════════════════════════════╝
+                                    ▲
+                                    │
+                                    ▼
 ╔════════════════════════════════════════════════════════════════════════════╗
 ║                          PRESENTATION LAYER                                ║
 ║                          (Frontend - React)                                ║
