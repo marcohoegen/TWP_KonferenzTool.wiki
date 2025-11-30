@@ -78,6 +78,70 @@ Die Teammitglieder übernehmen klar abgegrenzte Rollen, um Entwicklung, Dokument
 ##  Schichten Architektur
 Unser System läuft vollständig in Docker und besteht aus drei Containern: einem PostgreSQL-Container für die Datenbank, einem Backend-Container mit NestJS und Prisma für API-Logik und Datenzugriff sowie einem Frontend-Container mit React/Vite und Tailwind, der über die REST-API des Backends kommuniziert; zusätzlich wird OpenAPI/Swagger genutzt, um die API zu dokumentieren und automatisch Frontend-Clients zu generieren.
 
+```text
+╔════════════════════════════════════════════════════════════════════════════╗
+║                     DOCKER-COMPOSE-UMGEBUNG                               ║
+║      (Services: frontend-service · backend-service · postgres-service)    ║
+╚════════════════════════════════════════════════════════════════════════════╝
+
+╔════════════════════════════════════════════════════════════════════════════╗
+║                          PRESENTATION LAYER                                ║
+║                          (Frontend – React)                                ║
+║                                                                            ║
+║  ┌──────────────────────────────────────────────────────────────────┐      ║
+║  │  React Application (Vite + TypeScript + Tailwind)                │      ║
+║  │  ✓ Admin Login Page      ✓ CRUD Management Interfaces            │      ║
+║  │  ✓ User Rating Panel     ✓ Conference Management                 │      ║
+║  │  ✓ Responsive UI         ✓ Client State (React Query)            │      ║
+║  │                                                                  │      ║
+║  │  Port: 5173              OpenAPI-Client / generierte Hooks       │      ║
+║  └──────────────────────────────────────────────────────────────────┘      ║
+║                              ▲                                             ║
+║                              │ HTTP / JSON (mit JWT-Cookie)                ║
+║                              ▼                                             ║
+╠════════════════════════════════════════════════════════════════════════════╣
+║                       APPLICATION LAYER                                    ║
+║                     (Backend – NestJS REST API)                            ║
+║                                                                            ║
+║  ┌──────────────────────────────────────────────────────────────────┐      ║
+║  │  NestJS Framework (TypeScript + Express)                         │      ║
+║  │                                                                  │      ║
+║  │  Controllers               Services            Modules           │      ║
+║  │  ├─ AdminController       ├─ AdminService     ├─ AdminModule     │      ║
+║  │  ├─ UserController        ├─ UserService      ├─ UserModule      │      ║
+║  │  ├─ PresentationController├─ PresentationServ ├─ PresentationMod │      ║
+║  │  ├─ RatingController      ├─ RatingService    ├─ RatingModule    │      ║
+║  │  ├─ ConferenceController  ├─ ConferenceServ   ├─ ConferenceMod   │      ║
+║  │  └─ AuthController        └─ AuthService      └─ AuthModule      │      ║
+║  │                                                                  │      ║
+║  │  ✓ Request Validation (class-validator)                          │      ║
+║  │  ✓ JWT Authentication (Guards)                                   │      ║
+║  │  ✓ Error Handling                                                │      ║
+║  │  ✓ Swagger / OpenAPI-Doku (/api)                                 │      ║
+║  │                                                                  │      ║
+║  │  Port: 3000                                                      │      ║
+║  └──────────────────────────────────────────────────────────────────┘      ║
+║                              ▲                                             ║
+║                              │ Prisma ORM Queries                          ║
+║                              ▼                                             ║
+╠════════════════════════════════════════════════════════════════════════════╣
+║                        DATA ACCESS LAYER                                   ║
+║                        (Database – PostgreSQL)                             ║
+║                                                                            ║
+║  ┌──────────────────────────────────────────────────────────────────┐      ║
+║  │  PostgreSQL Relational Database                                  │      ║
+║  │                                                                  │      ║
+║  │  Entities              Relationships           Migrations        │      ║
+║  │  ├─ Admin             ├─ Conference → Users    ├─ /migrations/   │      ║
+║  │  ├─ User              ├─ User → Presentations  ├─ schema.prisma  │      ║
+║  │  ├─ Conference        ├─ Presentation → Rating └─ seed.ts        │      ║
+║  │  ├─ Presentation      ├─ User ↔ Presentation (n:m)               │      ║
+║  │  ├─ Rating            └─ Cascade Delete Rules                    │      ║
+║  │                                                                  │      ║
+║  │  Port: 5432           Volume: Database Persistence               │      ║
+║  └──────────────────────────────────────────────────────────────────┘      ║
+╚════════════════════════════════════════════════════════════════════════════╝
+```
 
 
 ## Kommunikationsfluss:
