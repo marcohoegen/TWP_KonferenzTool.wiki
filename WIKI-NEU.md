@@ -25,7 +25,7 @@
 # 1. Projektüberblick
 
 ##  Projektziele:
-Entwicklung eines webbasierten, anonymen Feedback-Tools für wissenschaftliche Konferenzen (I4CS 2026, Kopenhagen).
+Entwicklung eines webbasierten, anonymen Feedback-Tool für wissenschaftliche Konferenzen (I4CS 2026, Kopenhagen).
 
 ##  Use-case:
 Die Anwendung wird im Rahmen einer Hochschulkonferenz eingesetzt.
