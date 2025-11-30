@@ -2235,3 +2235,35 @@ Im Backend‑Verzeichnis (`backend/src`) existieren Module, Services und Control
 ---
 Datei erstellt: `docs/architecture.md`
 
+**Schaubild (PlantUML)**
+
+Unten befindet sich eine PlantUML‑Quelle, die die Drei‑Schichten‑Architektur im Docker‑Kontext darstellt. Die Quelldatei wurde als `docs/architecture.puml` abgelegt.
+
+Render‑Optionen:
+- Mit lokal installiertem PlantUML / Java:
+```bash
+plantuml -tpng docs/architecture.puml
+```
+- Mit dem offiziellen Docker‑Image (zsh):
+```bash
+docker run --rm -v "$PWD":/workspace plantuml/plantuml plantuml -tpng /workspace/docs/architecture.puml
+```
+- In VS Code: PlantUML Extension installieren und `docs/architecture.puml` öffnen; Vorschau anzeigen.
+
+PlantUML‑Quelle (Kurzansicht):
+```plantuml
+@startuml
+title Architektur: Drei Schichten & Docker
+node "Docker Netzwerk" {
+	component "Frontend\n(React + Vite)\nContainer: frontend\nPort: 5173" as FE
+	component "Backend\n(NestJS)\nContainer: nest-backend\nPort: 3000" as BE
+	component "Datenbank\n(PostgreSQL)\nContainer: db / postgres\nPort: 5432" as DB
+}
+FE --> BE : HTTP(S)\nVITE_BACKEND_URL
+BE --> DB : TCP\nDATABASE_URL\nPrisma ORM
+BE --> FE : Set-Cookie (JWT httpOnly)
+@enduml
+```
+
+Wenn du möchtest, erstelle ich zusätzlich ein gerendertes PNG/SVG und füge es hier als eingebettetes Bild ein.
+
