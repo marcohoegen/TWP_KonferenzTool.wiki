@@ -57,7 +57,7 @@ Die Teammitglieder übernehmen klar abgegrenzte Rollen, um Entwicklung, Dokument
 | **Marco Högen** | Backend-Entwicklung | API-Implementierung, Datenbankanbindung, Serverlogik |
 | **Simon Dittmar** | Backend-Entwicklung | Schnittstellen, Authentifizierung, Testumgebung |
 | **Paul Plonka** | Frontend-Entwicklung | UI-Implementierung, Komponentenlogik, Kommunikation mit API |
-| **Daniel Walker** | Frontend-Entwicklung | Layout, Responsivität, Performance optimierung |
+| **Daniel Wakker** | Frontend-Entwicklung | Layout, Responsivität, Performance optimierung |
 | **Erik Hinsche** | UI/UX-Design | Benutzerführung, Gestaltungskonzept, Mockups |
 | **Aya Lkhalidi** | Recherche & Evaluation | Marktanalyse, Dokumentation, Testplanung, Feedbacksammlung |
 | **Marlon Joerns** | Dokumentations- und Projektkoordination | Dokumentation, Tool-Vergleiche, Präsentaionen|
@@ -78,7 +78,10 @@ Die Teammitglieder übernehmen klar abgegrenzte Rollen, um Entwicklung, Dokument
 
 ##  Schichten Architektur
 
-```
+╔════════════════════════════════════════════════════════════════════════════╗
+║                             DOCKER CONTAINER (compose)                     ║
+║   (Enthält: frontend-service · backend-service · postgres-service)         ║
+╠════════════════════════════════════════════════════════════════════════════╣
 ╔════════════════════════════════════════════════════════════════════════════╗
 ║                          PRESENTATION LAYER                                ║
 ║                          (Frontend - React)                                ║
