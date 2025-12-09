@@ -2648,6 +2648,7 @@ docker-compose down ; docker-compose up --build
 - [Tailwind CSS Dokumentation](https://tailwindcss.com/docs)
 - [OpenAPI Spezifikation](https://spec.openapis.org/oas/v3.1.0)
 
+
 ---
 
 **Dokumentation Version:** 1.0  
