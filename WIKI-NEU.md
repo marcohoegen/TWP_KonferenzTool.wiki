@@ -75,8 +75,6 @@ Die Teammitglieder übernehmen klar abgegrenzte Rollen, um Entwicklung, Dokument
 
 # 2. Technische Entscheidung
 
-# Technische Entscheidungen — Confeed-Projekt
-
 ## 1. Architektur: 3-Tier-Architektur
 
 ### Entscheidung
