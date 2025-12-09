@@ -2545,14 +2545,111 @@ docker-compose down ; docker-compose up --build
 
 ### Deployment-Checkliste
 
-- [ ] `.env` für Production angepasst
-- [ ] Database-Backups konfiguriert
-- [ ] JWT_SECRET_KEY sicher generiert
-- [ ] CORS-Origins angepasst
-- [ ] Email-Benachrichtigungen konfiguriert (falls nötig)
-- [ ] SSL-Zertifikat für HTTPS konfiguriert
-- [ ] Monitoring & Logging eingerichtet
-- [ ] Performance-Tests durchgeführt
+# Deployment-Checkliste
+
+## Vorbereitung
+
+- **`.env` für Production angepasst**: Alle sensiblen Werte in einer `.env`-Datei speichern (nicht in Git). Beispiel-Einträge:
+
+```
+NODE_ENV=production
+DATABASE_URL=postgres://user:securepassword@db:5432/mydb
+JWT_SECRET_KEY=<starker-secret>
+VITE_BACKEND_URL=https://yourdomain.tld
+```
+
+- **`JWT_SECRET_KEY` sicher generiert**: Ein sicheres Secret mit OpenSSL erzeugen:
+
+```bash
+# 32 bytes hex
+openssl rand -hex 32
+```
+
+- **CORS-Origins angepasst**: In Produktion nur erlaubte Origins (z. B. `https://yourdomain.tld`) zulassen.
+
+
+## Datenbank & Backup
+
+- **Database-Backups konfiguriert**: Regelmäßige Backups per `pg_dump` oder managed Backups.
+
+Beispiel `pg_dump` (wöchentlicher Snapshot):
+
+```bash
+PGPASSWORD="$PGPASS" pg_dump -h db -U user -F c -b -v -f /backups/mydb-$(date +%F).dump mydb
+```
+
+- **Backup-Rotation & offsite**: Alte Backups rotieren (z. B. 7 Tage) und regelmäßig offsite (S3, externes NAS) kopieren.
+
+
+## Sicherheit
+
+- **JWT: HttpOnly Cookie**: Tokens als HttpOnly-Cookie setzen; `secure=true` in Produktion.
+
+- **Secrets sicher speichern**: Secrets nicht in `docker-compose.yml` oder Git. Verwende `.env`/Secret-Manager.
+
+- **SSL-Zertifikat für HTTPS konfiguriert**: Let's Encrypt / Certbot oder Cloud-Zertifikate. Beispiel mit Certbot (nginx):
+
+```bash
+sudo certbot --nginx -d yourdomain.tld
+```
+
+
+## Netzwerk & API
+
+- **CORS-Policy prüfen**: Nur nötige Endpunkte und Origins freigeben.
+
+- **Rate-Limits / Schutz**: Falls exposed, Rate-Limiting für öffentliche Endpoints konfigurieren.
+
+
+## E-Mail & Benachrichtigungen
+
+- **Email-Benachrichtigungen konfiguriert**: SMTP-Zugang (Host, Port, User, Pass) in `.env` setzen und Testmails versenden.
+
+Beispiel-Test (Node.js / Nodemailer):
+
+```js
+// Kurztest im Node-REPL
+const nodemailer = require('nodemailer');
+// Transporter mit SMTP-Config erstellen und Testmail senden
+```
+
+
+## Monitoring & Logging
+
+- **Monitoring & Healthchecks**: Aktive Health-Endpoint(s) (z. B. `/health`) und Monitoring (Prometheus/Grafana oder einfacher Uptime-Monitor).
+
+- **Logging**: Strukturierte Logs (JSON), zentral sammeln (ELK/Promtail+Loki/Grafana). Fehler-Level und Rotation konfigurieren.
+
+
+## Migrations & Deployment-Schritte
+
+1. Änderungen an `schema.prisma` committen und Migration erstellen:
+
+```bash
+# lokal
+npx prisma migrate dev --name <beschreibung>
+# oder in Container
+docker exec -it nest-backend npx prisma migrate deploy
+```
+
+2. Backups prüfen (vor dem Deploy ein aktuelles Backup erzeugen).
+3. Umgebungsvariablen prüfen (`.env.production`).
+4. SSL/Domain geprüft.
+5. Deploy durchführen (z. B. `docker-compose up --build -d`).
+6. Nach dem Start: Healthcheck und Logs prüfen.
+
+
+## Performance-Tests
+
+- **Lasttests durchführen**: Kurze Lasttests (k6, ApacheBench) gegen Staging-Instanz ausführen.
+
+Beispiel mit `ab`:
+
+```bash
+ab -n 1000 -c 50 https://yourdomain.tld/api/health
+```
+
+- **SLA/Response-Zeit**: Akzeptable Antwortzeiten definieren und prüfen
 
 ---
 
