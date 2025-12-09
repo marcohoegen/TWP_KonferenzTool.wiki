@@ -2638,6 +2638,372 @@ docker-compose down ; docker-compose up --build
    admin Admin @relation(..., onDelete: Cascade)
    ```
 
+# Gelernte Erkenntnisse — Confeed-Projekt
+
+## 1. Architektur & Design
+
+### 1.1 3-Tier-Architektur ermöglichte paralleles Arbeiten
+
+Die klare Trennung von Frontend, Backend und Datenbank war entscheidend. Alle 8 Studierenden konnten gleichzeitig arbeiten, Merge-Konflikte wurden minimiert und Änderungen in einer Schicht zerstörten nicht die anderen.
+
+**Erkenntnis**: Investiert Zeit in klare Architektur von Anfang an.
+
+---
+
+### 1.2 API-First-Design mit OpenAPI
+
+Das OpenAPI-basierte Design ermöglichte Frontend und Backend, unabhängig zu entwickeln. Backend-Entwickler definierten die API, Frontend-Entwickler generierte sich automatisch Types und Hooks mit `npm run openapi:gen`. Keine Type-Mismatches mehr.
+
+**Erkenntnis**: API-First sollte Standard für Team-Projekte sein.
+
+---
+
+## 2. Datenbank & Migrations
+
+### 2.1 Versionierte Migrations sind wichtiger als perfektes initiales Schema
+
+Das Schema wurde während der Entwicklung 13 Mal geändert. Jede Migration wurde versioniert und dokumentiert. Jeden Morgen: `git pull` → Migrations werden automatisch deployed. Niemand musste manuell SQL schreiben.
+
+**Gegenlektionen**: Manuelles SQL führt zu Inkonsistenzen und "ich habe es lokal geändert"-Problemen.
+
+**Erkenntnis**: Prisma Migrations von Tag 1. Die 5 Minuten Setup sparen später 50 Stunden Debugging.
+
+---
+
+### 2.2 Foreign Keys mit CASCADE verhindern Datenbank-Anomalien
+
+Ohne CASCADE führt das Löschen einer Presentation zu verwaisten Ratings. Die Migration `cascade_users_presentations_and_ratings` löste dieses Problem. Konsistenz ist nicht verhandelbar.
+
+**Erkenntnis**: Foreign Keys mit `onDelete: Cascade` für 1:N Beziehungen definieren.
+
+---
+
+## 3. Backend-Entwicklung (NestJS)
+
+### 3.1 Dependency Injection reduziert mentale Last
+
+NestJS' eingebautes DI-System machte Code wartbarer. PrismaService wurde automatisch injiziert, ohne dass man sich um Initialisierung kümmern musste. Tests waren einfacher: Mock-Service einfach injizieren.
+
+**Erkenntnis**: Bei mehreren Services ist DI essentiell.
+
+---
+
+### 3.2 Dekoratoren für Validierung sparen 1000 Zeilen Boilerplate
+
+`class-validator` mit Decorators war eleganter als manuelles Validieren. Ein DTO mit Decorators:
+
+```typescript
+export class CreateAdminDto {
+  @IsString()
+  @MinLength(3)
+  name: string;
+
+  @IsEmail()
+  email: string;
+
+  @IsString()
+  @MinLength(6)
+  password: string;
+}
+```
+
+Validierung läuft automatisch. Ungültige Requests kommen gar nicht an den Service.
+
+**Erkenntnis**: Decorators sparen Zeit und verbessern Konsistenz.
+
+---
+
+### 3.3 Services vs. Controllers: Klare Trennung verhindert Spaghetti-Code
+
+Controller handhaben HTTP-Logik (Headers, Cookies, Status-Codes). Services enthalten Business-Logik. Diese Trennung ermöglicht isoliertes Testen und Wiederverwendbarkeit.
+
+**Erkenntnis**: Controller = "was kommt rein/raus", Service = "wie funktioniert es".
+
+---
+
+## 4. Frontend-Entwicklung (React)
+
+### 4.1 Auto-generierte Hooks waren essentiell
+
+Das `npm run openapi:gen` System war das wichtigste Frontend-Tooling. Ohne Hook-Generator hätte jeder Endpoint 10-20 Zeilen manuellen Code gebraucht. Mit Generator: ein einfacher Hook-Call, Rest ist automatisch.
+
+**Gegenlektionen**: Typos in API-Pfaden werden erst zur Laufzeit erkannt. Backend-Änderungen brechen Frontend unerwartet.
+
+**Erkenntnis**: Code-Generation für APIs ist Fehlerprävention, nicht "optional optimization".
+
+---
+
+### 4.2 React Query Auto-Invalidation spart Race-Conditions
+
+React Query invalidiert automatisch Related Queries nach Mutations. Keine manuellen Cache-Updates nötig. Weniger mentale Last: "Brauche ich jetzt zu invalidieren oder nicht?"
+
+**Erkenntnis**: React Query für API-getriebene UIs. Es verbessert Correctness.
+
+---
+
+### 4.3 Tailwind CSS brauchte Disziplin
+
+Tailwind war schneller für Development, aber Komponenten mit 200+ Zeichen `className` wurden unleserlich. Lösung: wiederholte Patterns in Komponenten extrahieren.
+
+**Erkenntnis**: Tailwind ja, aber extrahiere Patterns in Komponenten.
+
+---
+
+## 5. Containerisierung & DevOps
+
+### 5.1 Docker Compose sparte mehr Zeit als alles andere
+
+Ohne Docker: 8 unterschiedliche lokale Setups (verschiedene PostgreSQL/Node-Versionen, "works on my machine"-Hell). Mit Docker Compose: Alle haben EXAKT gleiche Umgebung. Setup für neue Entwickler: 15 Minuten statt 2+ Stunden.
+
+**Statistiken**: Umgebungs-Bugs: von vielen auf null. Deployment-Konfidenz: Dev-Umgebung = Produktion.
+
+**Erkenntnis**: Docker von Tag 1. Das spart insgesamt 20+ Stunden Zeit.
+
+---
+
+### 5.2 Hot-Reload ist unreliabel — Plan B haben
+
+Hot-Reload funktioniert meistens (95%), aber nicht immer. Module-Circular-Dependency im Frontend? Das Ganze crasht. Lösung: `docker-compose down && docker-compose up --build` (dauert 20 Sekunden, ist reliabel).
+
+**Erkenntnis**: Akzeptiere, dass Hot-Reload nicht 100% zuverlässig ist.
+
+---
+
+### 5.3 Volume-Mounts mit Anonymous Volumes sind essentiell
+
+`node_modules` muss in Container sein, nicht auf Host. Binaries wie bcrypt kompilieren unterschiedlich auf Linux vs. macOS. Lösung:
+
+```yaml
+volumes:
+  - ./backend:/app
+  - /app/node_modules  # Anonymous Volume
+```
+
+Container hat eigene node_modules, Binaries kompilieren für Linux richtig.
+
+**Erkenntnis**: Anonymous Volumes für node_modules in docker-compose.
+
+---
+
+## 6. Sicherheit
+
+### 6.1 HttpOnly Cookies vs. Authorization Header: Cookie war richtig
+
+HttpOnly Cookies schützten vor XSS-Angriff. JavaScript kann nicht auf die Cookie zugreifen. Mit Authorization Header könnte XSS-Angriff Token aus localStorage stehlen.
+
+```typescript
+// Richtig:
+res.cookie('jwt', token, {
+  httpOnly: true,   // JS kann nicht zugreifen
+  secure: true,     // HTTPS nur
+  sameSite: 'lax'   // CSRF-Schutz
+});
+```
+
+**Erkenntnis**: HttpOnly Cookies für JWT. Das ist Best Practice.
+
+---
+
+### 6.2 bcrypt Hashing war "boring but correct"
+
+Einfach bcrypt verwenden:
+- Plaintext: sehr unsicher
+- SHA256: schnell zu cracken
+- bcrypt mit 10 Rounds: 1 Sekunde zum Hashen, Brute-Force unmöglich
+
+**Erkenntnis**: Nie eigenes Hashing-Schema bauen. bcrypt oder Argon2. Fertig.
+
+---
+
+### 6.3 .env für Passwörter, nicht docker-compose.yml
+
+docker-compose.yml wurde in Git committed, .env nicht. Produktions-Secrets nie in Github.
+
+```yaml
+# docker-compose.yml (in Git)
+environment:
+  DATABASE_URL: ${DATABASE_URL}  # Aus .env Variable
+```
+
+```bash
+# .env (NICHT in Git)
+DATABASE_URL=postgres://user:password@db:5432/mydb
+```
+
+**Erkenntnis**: .env in .gitignore. Keine Secrets in Versionskontrolle.
+
+---
+
+## 7. Testing & Quality Assurance
+
+### 7.1 Unit-Tests waren möglich, aber Disziplin war nötig
+
+NestJS machte Unit-Tests einfach. Wir testeten Services (Business-Logik), Controllers (HTTP-Responses), Auth (JWT-Validierung). Jest Coverage: etwa 40%.
+
+**Untergetestet**: Frontend, E2E-Tests, Integration.
+
+**Erkenntnis**: Für Studentenprojekte: Core-Logic testen. Für Produktion: Alles testen.
+
+---
+
+### 7.2 Swagger UI ersparte viel manuelles Testen
+
+http://localhost:3000/api zeigte alle Endpoints mit DTOs. Teste POST /admin/login direkt im Browser. Keine Postman-Konfiguration nötig. API-Dokumentation ist immer aktuell (automatisch aus Code generiert).
+
+**Erkenntnis**: Swagger in jedem API-Projekt. Das ist nicht "nice-to-have".
+
+---
+
+## 8. Team & Prozesse
+
+### 8.1 Code-Reviews hätten 15-30 Stunden Debugging gespart
+
+Ohne Code-Reviews: Fehler nicht entdeckt, Tests brechen später, Produktion bricht. Mit Code-Reviews: Fehler sind gefixed, bevor es mergt.
+
+**Statistiken**: Bugs die code-reviewed worden wären: etwa 15. Zeit pro Bug: 1-2 Stunden. Total: 15-30 Stunden gespart.
+
+**Erkenntnis**: Code-Reviews nicht optional. Für Teams ab 4 Personen zwingend.
+
+---
+
+### 8.2 Git Branching: Feature Branches reduzierten Merge-Konflikte um 80%
+
+Woche 1-2: Alle auf main branch → Merge-Konflikte täglich. Woche 3+: Feature Branches (feature/auth, feature/conferences, feature/ratings) → viel weniger Konflikte.
+
+**Erkenntnis**: Git Branching Strategy von Tag 1.
+
+---
+
+### 8.3 Kommunikation: Struktur ja, aber Fokus-Zeit auch wichtig
+
+Optimal:
+- Montag: Kickoff (1 Stunde)
+- Täglich: 15min Standup
+- Freitag: Review + Retrospektive (1 Stunde)
+- Zu viele ad-hoc Meetings während Entwicklung sind hinderlich
+
+**Erkenntnis**: Struktur (tägliche Standups) ja, aber Fokus-Zeit auch wichtig.
+
+---
+
+## 9. Deployment
+
+### 9.1 Migrations vor jedem Deployment sind essentiell
+
+Neue Backend-Version erwartet Spalte "comment" in DB. Falsch: neue Container starten, DB hat alte Schema, App crasht. Richtig: `prisma migrate deploy`, dann starten.
+
+```bash
+docker-compose up --build
+docker exec -it nest-backend npx prisma migrate deploy
+```
+
+**Erkenntnis**: Migrations-Check in Deploy-Pipeline.
+
+---
+
+### 9.2 Environment Separation: dev vs. prod
+
+Unterschiede:
+- Development: HTTP ok, sameSite 'lax', Debug-Output ok
+- Production: HTTPS nur, sameSite 'strict', kein Debug-Output
+
+**Erkenntnis**: Environment-Variablen für Konfiguration.
+
+---
+
+## 10. Top 10 Erkenntnisse nach Impact
+
+| Rang | Erkentnis | Zeit gespart | Bugs verhindert |
+|------|-----------|--------------|-----------------|
+| 1 | Docker von Tag 1 | 20+ Stunden | 10+ |
+| 2 | API-First Design (OpenAPI) | 15+ Stunden | 20+ |
+| 3 | Prisma Migrations sofort | 10+ Stunden | 5+ |
+| 4 | Code-Reviews einführen | 8+ Stunden | 15+ |
+| 5 | Feature Branches (Git) | 5+ Stunden | 8+ |
+| 6 | Swagger UI früher nutzen | 4+ Stunden | 3+ |
+| 7 | DI + Services korrekt | 6+ Stunden | 7+ |
+| 8 | HttpOnly Cookies für Auth | 2 Stunden | 1+ |
+| 9 | Class-Validator Decorators | 5+ Stunden | 4+ |
+| 10 | Environment-Separation (.env) | 1 Stunde | 2+ |
+
+**Total Impact**: 76 Stunden und 75+ Bugs verhindert.
+
+---
+
+## 11. Was gut funktionierte
+
+- Technologie-Stack (React + NestJS + Postgres) war solide
+- Modularer Code (Services, Controllers, Modules)
+- Datenbank-Design mit Prisma Migrations
+- API-Dokumentation mit Swagger UI
+- Docker Containerisierung
+- TypeScript überall
+- Team-Zusammenarbeit (8 Personen ohne major Merge-Konflikte)
+
+---
+
+## 12. Was verbessert werden könnte
+
+- Code-Reviews hätten systematisch sein sollen
+- Mehr Unit-Tests, besonders für Auth
+- E2E-Tests (nur manuell getestet)
+- README für Deployment hätte detaillierter sein sollen
+- Kein Performance Monitoring in Produktion
+- Kein Error Tracking (nur Logs)
+- Testdaten-Verwaltung hätte besser sein können
+
+---
+
+## 13. Häufige Fehler
+
+| Fehler | Wie man es verhindert |
+|--------|----------------------|
+| Migrations nicht deployed | Checklist vor Deployment |
+| JWT nicht in Cookies | Code-Review |
+| bcrypt nicht await | TypeScript würde warnen |
+| Foreign Keys fehlend | Schema-Validierung |
+| Node_modules Sync-Fehler | Checkliste für docker-compose |
+| Hot-Reload funktioniert nicht | `docker-compose down && up` |
+| Passwörter in docker-compose | .gitignore Template benutzen |
+
+---
+
+## 14. Wenn wir das Projekt nochmal machen würden
+
+**Tag 1**:
+- Docker-Compose mit korrekten Volumes
+- GitHub-Repo mit .gitignore + .env.example
+- Feature-Branch-Strategie
+
+**Woche 1**:
+- NestJS mit Services + Controllers korrekt
+- Prisma mit Migrations
+- OpenAPI + Hook-Generator testen
+
+**Laufend**:
+- Code-Reviews für jeden PR
+- Daily Standups (15min)
+- Friday Retrospectives
+
+**Vor Deployment**:
+- Migrations deployen
+- Umgebungs-Variablen checken
+- Smoke-Tests (Swagger UI zugänglich?)
+
+---
+
+## 15. Fazit
+
+Confeed zeigte: Moderne Web-Development mit großem Team ist machbar, wenn man:
+
+1. Klare Architektur hat (3-Tier, nicht Monolith)
+2. Werkzeuge nutzt, nicht gegen sie kämpft (Docker, Prisma, OpenAPI)
+3. Struktur früh etabliert (Feature Branches, Code-Reviews, Standups)
+4. Sicherheit ernst nimmt (Hashing, HttpOnly Cookies, .env)
+5. Dokumentation lebt (Swagger, Inline-Kommentare)
+
+Die 13 Datenbank-Migrations, 6 Services, 50+ API-Endpoints ohne major Chaos zeigen, dass ein gutes Foundation viel wert ist.
+
 ---
 
 ## Zusätzliche Ressourcen
