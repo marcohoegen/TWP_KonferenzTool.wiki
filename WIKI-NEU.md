@@ -73,8 +73,10 @@ Die Teammitglieder übernehmen klar abgegrenzte Rollen, um Entwicklung, Dokument
 | **wöchentliche Team-Meetings** | Fortschrittskontrolle, Aufgabenverteilung | 2× pro Woche |
 | **Meetings mit Betreuer:innen (EAH)** | Statusbericht, technische Entscheidungen | nach Bedarf |
 
+# 2. Technische Entscheidung
 
-# 2. Architektur & Systemdesign
+
+# 3. Architektur & Systemdesign
 
 ##  Schichten Architektur
 Unser System läuft vollständig in Docker und besteht aus drei Containern: einem PostgreSQL-Container für die Datenbank, einem Backend-Container mit NestJS und Prisma für API-Logik und Datenzugriff sowie einem Frontend-Container mit React/Vite und Tailwind, der über die REST-API des Backends kommuniziert; zusätzlich wird OpenAPI/Swagger genutzt, um die API zu dokumentieren und automatisch Frontend-Clients zu generieren.
@@ -214,7 +216,7 @@ User Sees Updated Content
 
 ---
 
-# 3. Backend-Architektur
+# 4. Backend-Architektur
 
 ## Technologie-Stack
 - **Framework:** NestJS
