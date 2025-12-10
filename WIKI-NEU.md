@@ -593,12 +593,6 @@ Unser System läuft vollständig in Docker und besteht aus drei Containern: eine
 ║  │  NestJS Framework (TypeScript + Express)                         │      ║
 ║  │                                                                  │      ║
 ║  │  Controllers               Services            Modules           │      ║
-║  │  ├─ AdminController       ├─ AdminService     ├─ AdminModule     │      ║
-║  │  ├─ UserController        ├─ UserService      ├─ UserModule      │      ║
-║  │  ├─ PresentationController├─ PresentationServ ├─ PresentationMod │      ║
-║  │  ├─ RatingController      ├─ RatingService    ├─ RatingModule    │      ║
-║  │  ├─ ConferenceController  ├─ ConferenceServ   ├─ ConferenceMod   │      ║
-║  │  └─ AuthController        └─ AuthService      └─ AuthModule      │      ║
 ║  │                                                                  │      ║
 ║  │  ✓ Request Validation (class-validator)                          │      ║
 ║  │  ✓ JWT Authentication (Guards)                                   │      ║
