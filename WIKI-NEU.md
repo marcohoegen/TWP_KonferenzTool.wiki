@@ -17,7 +17,7 @@
 6. [API-Dokumentation](#api-dokumentation)
 7. [Authentifizierung](#authentifizierung)
 8. [Setup & Entwicklung](#setup--entwicklung)
-9. [Teschniche Entscheidung](#Teschniche-Entscheidung) 
+9. [Technische Entscheidung](#Technische-Entscheidung) 
 10. [Lessons Learned](#lessons-learned)
 
 
