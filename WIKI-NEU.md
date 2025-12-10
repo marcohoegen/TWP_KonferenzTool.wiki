@@ -2509,179 +2509,445 @@ cd frontend ; npm run openapi:gen
 docker-compose down ; docker-compose up --build
 ```
 
-### Deployment-Checkliste
+# Deployment Checklist - Confeed
 
-# Deployment-Checkliste
+## Vor dem Deployment
 
-## Vorbereitung
+### 1. AdminPasswortTest-Tabelle entfernen
 
-- **`.env` für Production angepasst**: Alle sensiblen Werte in einer `.env`-Datei speichern (nicht in Git). Beispiel-Einträge:
+Die `AdminPasswordTest`-Tabelle wird nur während der Entwicklung benötigt und muss vor dem Production-Deployment entfernt werden.
 
-```
-NODE_ENV=production
-DATABASE_URL=postgres://user:securepassword@db:5432/mydb
-JWT_SECRET_KEY=<starker-secret>
-VITE_BACKEND_URL=https://yourdomain.tld
-```
+**Schritte:**
 
-- **`JWT_SECRET_KEY` sicher generiert**: Ein sicheres Secret mit OpenSSL erzeugen:
+1. Erstelle eine neue Prisma-Migration:
+   ```bash
+   docker exec -it nest-backend npx prisma migrate dev --name remove_admin_password_test
+   ```
 
-```bash
-# 32 bytes hex
-openssl rand -hex 32
-```
+2. Die Migration muss die Tabelle `AdminPasswordTest` vollständig entfernen.
 
-- **CORS-Origins angepasst**: In Produktion nur erlaubte Origins (z. B. `https://yourdomain.tld`) zulassen.
+3. Die Migrationen werden später während des Deployments auf der Production-Datenbank ausgeführt.
 
-
-## Datenbank & Backup
-
-- **Database-Backups konfiguriert**: Regelmäßige Backups per `pg_dump` oder managed Backups.
-
-Beispiel `pg_dump` (wöchentlicher Snapshot):
-
-```bash
-PGPASSWORD="$PGPASS" pg_dump -h db -U user -F c -b -v -f /backups/mydb-$(date +%F).dump mydb
-```
-
-- **Backup-Rotation & offsite**: Alte Backups rotieren (z. B. 7 Tage) und regelmäßig offsite (S3, externes NAS) kopieren.
-
-
-## Sicherheit
-
-- **JWT: HttpOnly Cookie**: Tokens als HttpOnly-Cookie setzen; `secure=true` in Produktion.
-
-- **Secrets sicher speichern**: Secrets nicht in `docker-compose.yml` oder Git. Verwende `.env`/Secret-Manager.
-
-- **SSL-Zertifikat für HTTPS konfiguriert**: Let's Encrypt / Certbot oder Cloud-Zertifikate. Beispiel mit Certbot (nginx):
-
-```bash
-sudo certbot --nginx -d yourdomain.tld
-```
-
-
-## Netzwerk & API
-
-- **CORS-Policy prüfen**: Nur nötige Endpunkte und Origins freigeben.
-
-- **Rate-Limits / Schutz**: Falls exposed, Rate-Limiting für öffentliche Endpoints konfigurieren.
-
-
-## E-Mail & Benachrichtigungen
-
-- **Email-Benachrichtigungen konfiguriert**: SMTP-Zugang (Host, Port, User, Pass) in `.env` setzen und Testmails versenden.
-
-Beispiel-Test (Node.js / Nodemailer):
-
-```js
-// Kurztest im Node-REPL
-const nodemailer = require('nodemailer');
-// Transporter mit SMTP-Config erstellen und Testmail senden
-```
-
-
-## Monitoring & Logging
-
-- **Monitoring & Healthchecks**: Aktive Health-Endpoint(s) (z. B. `/health`) und Monitoring (Prometheus/Grafana oder einfacher Uptime-Monitor).
-
-- **Logging**: Strukturierte Logs (JSON), zentral sammeln (ELK/Promtail+Loki/Grafana). Fehler-Level und Rotation konfigurieren.
-
-
-## Migrations & Deployment-Schritte
-
-1. Änderungen an `schema.prisma` committen und Migration erstellen:
-
-```bash
-# lokal
-npx prisma migrate dev --name <beschreibung>
-# oder in Container
-docker exec -it nest-backend npx prisma migrate deploy
-```
-
-2. Backups prüfen (vor dem Deploy ein aktuelles Backup erzeugen).
-3. Umgebungsvariablen prüfen (`.env.production`).
-4. SSL/Domain geprüft.
-5. Deploy durchführen (z. B. `docker-compose up --build -d`).
-6. Nach dem Start: Healthcheck und Logs prüfen.
-
-
-## Performance-Tests
-
-- **Lasttests durchführen**: Kurze Lasttests (k6, ApacheBench) gegen Staging-Instanz ausführen.
-
-Beispiel mit `ab`:
-
-```bash
-ab -n 1000 -c 50 https://yourdomain.tld/api/health
-```
-
-- **SLA/Response-Zeit**: Akzeptable Antwortzeiten definieren und prüfen
+Hinweis: Dieser Schritt ist irreversibel in Production und sollte gründlich getestet werden.
 
 ---
 
-## Best Practices
+## Production Docker Compose Setup
 
-### Backend
+### 2. docker-compose.prod.yml erstellen
 
-1. **Immer `select` verwenden:** Sensible Daten (Passwörter) von Queries ausschließen
-   ```typescript
-   select: { id: true, name: true, email: true } // password excluded
+Erstelle eine dedizierte Konfigurationsdatei für Production mit folgenden Unterschieden zur Entwicklungsversion:
+
+- Keine Development-Volumes (kein Hot-Reload)
+- Keine PostgreSQL-Port-Freigabe (nur interne Kommunikation)
+- Pre-built Docker Images statt lokale Builds
+- Secrets-Management für sensitive Daten
+
+```yaml
+version: '3.8'
+
+services:
+  # Backend Service
+  nest-backend:
+    image: <registry>/<project>/app-backend:latest
+    container_name: nest-backend
+    environment:
+      DATABASE_URL: ${DATABASE_URL}
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY}
+      NODE_ENV: production
+      BACKEND_URL: ${BACKEND_URL}
+    ports:
+      - "3000:3000"
+    depends_on:
+      - postgres
+    restart: unless-stopped
+    networks:
+      - confeed-network
+
+  # Frontend Service
+  react-frontend:
+    image: <registry>/<project>/app-frontend:latest
+    container_name: react-frontend
+    environment:
+      VITE_BACKEND_URL: ${BACKEND_URL}
+    ports:
+      - "5173:5173"
+    restart: unless-stopped
+    networks:
+      - confeed-network
+
+  # PostgreSQL Database
+  postgres:
+    image: postgres:15
+    container_name: postgres-db
+    environment:
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: ${DB_NAME}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    restart: unless-stopped
+    networks:
+      - confeed-network
+
+volumes:
+  postgres-data:
+    driver: local
+
+networks:
+  confeed-network:
+    driver: bridge
+```
+
+**Wichtige Unterschiede zu Development:**
+
+- Keine `./backend:/app` und `./frontend:/app` Volumes
+- PostgreSQL-Port ist nicht exponiert (nur intern über Docker-Netzwerk erreichbar)
+- Images werden von der Registry gezogen, nicht lokal gebaut
+- Services sind im gleichen Docker-Netzwerk verbunden
+
+---
+
+## Docker Images bauen und bereitstellen
+
+### 3. Docker Images lokal bauen
+
+Die Docker Images müssen vor dem Deployment gebaut und in eine Registry (Docker Hub, Private Registry, etc.) hochgeladen werden.
+
+```bash
+# Backend-Image bauen
+docker build -t <registry>/<project>/app-backend:latest ./backend
+
+# Frontend-Image bauen
+docker build -t <registry>/<project>/app-frontend:latest ./frontend
+
+# Images in Registry pushen
+docker push <registry>/<project>/app-backend:latest
+docker push <registry>/<project>/app-frontend:latest
+```
+
+**Placeholder ersetzen:**
+- `<registry>`: Docker Registry URL (z.B. docker.io, privateregistry.com)
+- `<project>`: Projekt-Name (z.B. confeed)
+
+Die Images können dann auf dem Production-Server von der Registry heruntergeladen werden.
+
+---
+
+## Reverse Proxy Konfiguration
+
+### 4. Reverse Proxy einrichten
+
+Ein Reverse Proxy ist erforderlich um Frontend und Backend hinter einer einzigen Domain bereitzustellen. Das folgende Beispiel zeigt eine Nginx-Konfiguration.
+
+**Nginx-Konfiguration:**
+
+```nginx
+upstream backend {
+    server nest-backend:3000;
+}
+
+upstream frontend {
+    server react-frontend:5173;
+}
+
+server {
+    listen 80;
+    server_name eah.confeed.de;
+    return 301 https://$server_name$request_uri;
+}
+
+server {
+    listen 443 ssl http2;
+    server_name eah.confeed.de;
+
+    ssl_certificate /etc/ssl/certs/your-cert.crt;
+    ssl_certificate_key /etc/ssl/private/your-key.key;
+
+    # Frontend - Root Path
+    location / {
+        proxy_pass http://frontend;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection "upgrade";
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+
+    # Backend API - /api Path
+    location /api/ {
+        proxy_pass http://backend/;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+}
+```
+
+**Routing-Übersicht:**
+- `eah.confeed.de` -> Frontend (React)
+- `eah.confeed.de/api` -> Backend (NestJS API)
+
+Hinweis: Die SSL-Zertifikate müssen entsprechend konfiguriert werden. Für Production wird ein gültiges Zertifikat (z.B. von Let's Encrypt) benötigt.
+
+---
+
+## Umgebungsvariablen (.env) konfigurieren
+
+### 5. Routing und URLs in .env speichern
+
+Die Umgebungsvariablen müssen auf dem Production-Server in einer `.env`-Datei gespeichert werden.
+
+```bash
+# Frontend
+VITE_BACKEND_URL=https://eah.confeed.de/api
+
+# Backend
+DATABASE_URL=postgresql://<user>:<password>@postgres:5432/<dbname>
+JWT_SECRET_KEY=<strong-random-secret>
+NODE_ENV=production
+BACKEND_URL=https://eah.confeed.de/api
+
+# Datenbank
+DB_USER=confeed_user
+DB_PASSWORD=<secure-password>
+DB_NAME=confeed_db
+```
+
+Diese Variablen werden automatisch in die Docker-Container injiziert wenn `docker-compose.prod.yml` mit `--env-file` oder über `.env`-Datei ausgeführt wird.
+
+---
+
+## Secrets Management
+
+### 6. Sensitive Daten in Secrets Vault überführen
+
+Sensitive Daten sollten nicht in plain-text in `.env` oder `docker-compose.yml` Dateien gespeichert werden. Es werden folgende Daten als sensitive eingestuft:
+
+- `DB_PASSWORD` (Datenbankpasswort)
+- `JWT_SECRET_KEY` (JWT Secret für Token-Signierung)
+- Weitere API-Keys oder Credentials
+
+**Optionen für Secrets Management:**
+
+1. **Docker Secrets** (für Docker Swarm):
+   ```bash
+   echo "your-secure-password" | docker secret create db_password -
    ```
 
-2. **Fehlerbehandlung:** Aussagekräftige Exceptions verwenden
-   ```typescript
-   throw new NotFoundException(`Admin with ID ${id} not found`);
-   ```
+2. **Environment Variables** (für Kubernetes oder andere Orchestration-Systeme)
 
-3. **DTOs für Validierung:** Alle Inputs validieren
-   ```typescript
-   @IsEmail()
-   @MinLength(6)
-   password: string;
-   ```
+3. **External Secrets Manager**:
+   - HashiCorp Vault
+   - AWS Secrets Manager
+   - Azure Key Vault
 
-4. **Passwörter hashen:** Immer bcrypt mit Cost Factor 10+ verwenden
-   ```typescript
-   const hashed = await bcrypt.hash(password, 10);
-   ```
+4. **CI/CD Secrets** (GitHub Actions, GitLab CI):
+   - Secrets in GitHub/GitLab speichern und bei Deployment injizieren
 
-5. **Generische Fehlermeldungen:** Keine sensitiven Daten in Error-Messages
+**Referenzierung in docker-compose.prod.yml:**
 
-### Frontend
+```yaml
+services:
+  postgres:
+    environment:
+      POSTGRES_PASSWORD_FILE: /run/secrets/db_password
+    secrets:
+      - db_password
 
-1. **Immer Auto-generierte Hooks verwenden:** Keine manuellen axios Calls
-   ```typescript
-   // Richtig
-   const { data } = useAdminAdminControllerFindAll(undefined, undefined);
-   
-   // Falsch
-   const data = await axios.get('/admin');
-   ```
+secrets:
+  db_password:
+    external: true
+```
 
-2. **React Query Patterns:** Mutations invalidieren automatisch Queries
-   ```typescript
-   const mutation = useAdminAdminControllerCreate();
-   // onSuccess wird automatisch findAll invalidieren
-   ```
+Für Development können Passwörter in `.env` gespeichert werden. Für Production ist ein Secrets-Management-System erforderlich.
 
-3. **TypeScript strict Mode:** Alle Props korrekt typisieren
-   ```typescript
-   interface ComponentProps {
-     children: ReactNode;
-     onClick: () => void;
-   }
-   ```
+---
 
-4. **Tailwind über Inline-Styles:** CSS-Klassen verwenden
-   ```typescript
-   // Richtig
-   className="bg-blue-500 hover:bg-blue-600"
-   
-   // Falsch
-   style={{ backgroundColor: 'blue' }}
-   ```
+## Deployment durchführen
 
-5. **Responsive Design:** Mobile-First approach mit Tailwind Breakpoints
+### 7. Docker Images deployen
+
+Nach dem Bauen und Hochladen der Images können diese auf dem Production-Server heruntergeladen und gestartet werden.
+
+```bash
+# Auf dem Production-Server
+cd /path/to/confeed
+
+# Images von Registry herunterladen
+docker-compose -f docker-compose.prod.yml pull
+
+# Services starten
+docker-compose -f docker-compose.prod.yml up -d
+```
+
+Die `up -d` Flag startet die Services im Hintergrund (detached mode).
+
+**Statusabfrage:**
+
+```bash
+docker-compose -f docker-compose.prod.yml ps
+```
+
+Dies zeigt den Status aller laufenden Services.
+
+---
+
+## Datenbankmigrationen
+
+### 8. Prisma-Migrationen ausführen
+
+Nach dem Starten der Services müssen die Datenbankmigrations auf der Production-Datenbank ausgeführt werden.
+
+```bash
+# Auf dem Production-Server
+docker-compose -f docker-compose.prod.yml exec nest-backend npx prisma migrate deploy
+```
+
+**Wichtige Hinweise:**
+
+- `migrate deploy` wendet nur bereits generierten Migrationen an (keine neuen erstellen)
+- Vor Migrationen sollten Datenbank-Backups erstellt werden
+- Der Befehl wartet bis alle Migrationen erfolgreich angewendet wurden
+- Bei Fehlern wird die Ausführung gestoppt und Fehlerausgabe angezeigt
+
+**Migrationsstatus prüfen:**
+
+```bash
+docker-compose -f docker-compose.prod.yml exec nest-backend npx prisma migrate status
+```
+
+Dies zeigt welche Migrationen noch ausstehend sind.
+
+---
+
+## Frontend-Hooks und API-Konfiguration
+
+### 9. OpenAPI-Hooks generieren und WITH_CREDENTIALS setzen
+
+Der Frontend nutzt auto-generierte React Query Hooks basierend auf der OpenAPI-Spezifikation des Backends. Diese müssen vor dem Build generiert werden.
+
+**Hooks generieren:**
+
+```bash
+cd frontend
+npm run openapi:gen
+```
+
+Dieser Befehl generiert die React Query Hooks automatisch basierend auf der Backend-API.
+
+**OpenAPI.ts Konfiguration anpassen:**
+
+Überprüfe dass `src/api/generate/core/OpenAPI.ts` die korrekte Production-URL und `WITH_CREDENTIALS: true` enthält:
+
+```typescript
+export const OpenAPI: OpenAPIConfig = {
+  BASE: 'https://eah.confeed.de/api',
+  WITH_CREDENTIALS: true,
+  VERSION: '1.0',
+  TITLE: 'Confeed API',
+  DESCRIPTION: 'API documentation',
+  LICENSE_NAME: 'MIT',
+  CONTACT_NAME: 'Support',
+  SERVERS: undefined,
+  CREDENTIALS: 'include',
+  TOKEN: undefined,
+  USERNAME: undefined,
+  PASSWORD: undefined,
+  HEADERS: undefined,
+  ENCODE_PATH: undefined,
+};
+```
+
+**Wichtig:** `WITH_CREDENTIALS: true` ist erforderlich damit die JWT-Cookies mit den API-Requests versendet werden.
+
+---
+
+## Post-Deployment Validierung
+
+### 10. Funktionsprüfung durchführen
+
+Nach dem Deployment sollten die folgenden Tests durchgeführt werden um sicherzustellen dass alles korrekt funktioniert:
+
+- [ ] Frontend ist erreichbar unter `https://eah.confeed.de`
+- [ ] API ist erreichbar unter `https://eah.confeed.de/api`
+- [ ] Swagger API-Dokumentation funktioniert unter `https://eah.confeed.de/api`
+- [ ] Admin-Login funktioniert und setzt JWT-Cookies korrekt
+- [ ] Benutzer-Voting funktioniert (Presentations laden und Ratings erstellen)
+- [ ] AdminPasswordTest-Tabelle wurde erfolgreich entfernt
+- [ ] Reverse Proxy leitet HTTP auf HTTPS weiter
+- [ ] SSL-Zertifikat ist gültig
+
+### 11. Logs prüfen
+
+Bei Problemen können die Container-Logs überprüft werden:
+
+```bash
+# Backend-Logs
+docker-compose -f docker-compose.prod.yml logs nest-backend
+
+# Frontend-Logs
+docker-compose -f docker-compose.prod.yml logs react-frontend
+
+# Datenbank-Logs
+docker-compose -f docker-compose.prod.yml logs postgres
+
+# Alle Logs anzeigen
+docker-compose -f docker-compose.prod.yml logs
+
+# Live-Logs folgen (mit -f Flag)
+docker-compose -f docker-compose.prod.yml logs -f
+```
+
+---
+
+## Zusammenfassung: Development vs. Production
+
+| Aspekt | Development | Production |
+|--------|-------------|------------|
+| **Docker Compose Datei** | `docker-compose.yml` | `docker-compose.prod.yml` |
+| **Frontend Code Volume** | Ja - `./frontend:/app` (Hot-Reload) | Nein - Nur containerisiertes Image |
+| **Backend Code Volume** | Ja - `./backend:/app` (Hot-Reload) | Nein - Nur containerisiertes Image |
+| **PostgreSQL Port** | Exponiert `5432:5432` | Nicht exponiert (nur intern) |
+| **Image Quelle** | Lokal gebaut mit `build: ./backend` | Von Registry gezogen |
+| **Environment URLs** | Development URLs (localhost) | Production URLs (eah.confeed.de) |
+| **AdminPasswordTest Tabelle** | Vorhanden | Entfernt via Migration |
+| **JWT Secret** | Dev-Secret aus `.env.example` | Starkes Secret aus Secrets Vault |
+| **Database Connection** | Lokal (localhost:5432) | Remote/Vault-referenziert |
+| **SSL/TLS** | Nicht konfiguriert | Erforderlich (Let's Encrypt) |
+| **Reverse Proxy** | Nicht erforderlich | Nginx/Apache erforderlich |
+
+---
+
+## Checkliste für Deployment
+
+Vor dem Go-Live sollten folgende Schritte abgeschlossen sein:
+
+1. AdminPasswordTest-Tabelle Migration erstellt und getestet
+2. docker-compose.prod.yml erstellt und getestet
+3. Docker Images gebaut und in Registry hochgeladen
+4. Reverse Proxy (Nginx) konfiguriert
+5. SSL-Zertifikat beschafft und konfiguriert
+6. .env-Datei mit Production-Werten erstellt
+7. Secrets-Management eingerichtet (z.B. Docker Secrets oder Vault)
+8. Images auf Production-Server heruntergeladen
+9. Services mit docker-compose.prod.yml gestartet
+10. Prisma-Migrationen ausgeführt
+11. Frontend-Hooks generiert mit `npm run openapi:gen`
+12. WITH_CREDENTIALS in OpenAPI.ts überprüft
+13. Post-Deployment Tests durchgeführt
+14. Logs überprüft auf Fehler
+15. Backups eingerichtet
+
+**Nach erfolgreichem Deployment:**
+- Monitoring einrichten
+- Log-Aggregation konfigurieren (z.B. ELK Stack, Loki)
+- Automatische Backups testen
+- Disaster Recovery Plan vorbereiten
 
 ### Datenbank
 
