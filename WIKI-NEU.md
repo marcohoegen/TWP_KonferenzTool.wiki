@@ -382,37 +382,7 @@ const isValid = await bcrypt.compare(inputPassword, hashedPassword);
 
 ---
 
-## 12. Logging & Monitoring: Winston (optional, eingebaut)
-
-### Entscheidung
-Struktur für erweiterte Logging-Strategien
-
-### Gründe
-- **Zentralisiert**: Alle Logs an einem Ort
-- **Strukturiert**: JSON-Logs statt Text-Logs
-- **Production-Ready**: Für Monitoring und Debugging in Produktion
-
----
-
-## 13. Testing: Jest + Supertest
-
-### Entscheidung
-**Jest** für Unit-Tests, **Supertest** für E2E-Tests
-
-### Gründe
-- **Jest**: 
-  - Out-of-the-box NestJS-Unterstützung
-  - Snapshot-Testing
-  - Coverage-Reports
-  - Parallele Test-Ausführung
-- **Supertest**: 
-  - Einfaches HTTP-Testing
-  - Vollständiger Request/Response-Cycle
-  - Keine separaten Test-Server nötig
-
----
-
-## 14. Code-Formatting: Prettier + ESLint
+## 12. Code-Formatting: Prettier + ESLint
 
 ### Entscheidung
 **ESLint** für Linting, **Prettier** für Auto-Formatting
@@ -425,7 +395,7 @@ Struktur für erweiterte Logging-Strategien
 
 ---
 
-## 15. Frontend Styling: Tailwind CSS
+## 13. Frontend Styling: Tailwind CSS
 
 ### Entscheidung
 **Tailwind CSS** statt CSS-in-JS oder SCSS
@@ -446,7 +416,7 @@ Struktur für erweiterte Logging-Strategien
 
 ---
 
-## 16. Routing: React Router v7
+## 14. Routing: React Router v7
 
 ### Entscheidung
 **React Router** für Client-Side Routing
@@ -467,7 +437,7 @@ Struktur für erweiterte Logging-Strategien
 
 ---
 
-## 17. HTTP-Client: Axios
+## 15. HTTP-Client: Axios
 
 ### Entscheidung
 **Axios** (über auto-generierte Services) statt Fetch API oder andere
@@ -481,7 +451,7 @@ Struktur für erweiterte Logging-Strategien
 
 ---
 
-## 18. State-Management: React Query (TanStack Query)
+## 16. State-Management: React Query (TanStack Query)
 
 ### Entscheidung
 **React Query** statt Redux/Zustand/Context
@@ -507,7 +477,7 @@ createAdmin.mutate({ name: "Test", email: "test@test.com", password: "pwd" });
 
 ---
 
-## 19. Packagemanagement: npm (keine yarn/pnpm)
+## 17. Packagemanagement: npm (keine yarn/pnpm)
 
 ### Entscheidung
 **npm** als Package Manager (aktuell standard in Node-Ecosystem)
