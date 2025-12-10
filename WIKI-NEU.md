@@ -18,7 +18,7 @@
 7. [API-Dokumentation](#7-api-dokumentation)
 8. [Authentifizierung](#8-authentifizierung)
 9. [Setup & Entwicklung](#9-setup--entwicklung)
-10 .[Lessonslearned](#10-lessons--learned)
+10. [Lessonslearned](#10-lessons--learned)
 
 
 
@@ -547,9 +547,9 @@ Unser System läuft vollständig in Docker und besteht aus drei Containern: eine
 ║                                                                            ║
 ║  ┌──────────────────────────────────────────────────────────────────┐      ║
 ║  │  React Application (Vite + TypeScript + Tailwind)                │      ║
-║  │  ✓ Admin Login Page      ✓ CRUD Management Interfaces            │      ║
-║  │  ✓ User Rating Panel     ✓ Conference Management                 │      ║
-║  │  ✓ Responsive UI         ✓ Client State (React Query)            │      ║
+║  │  ✓ Admin Login Page      ✓ CRUD Management Interfaces            │     ║
+║  │  ✓ User Rating Panel     ✓ Conference Management                 │     ║
+║  │  ✓ Responsive UI         ✓ Client State (React Query)            │     ║
 ║  │                                                                  │      ║
 ║  │  Port: 5173              OpenAPI-Client / generierte Hooks       │      ║
 ║  └──────────────────────────────────────────────────────────────────┘      ║
@@ -1217,7 +1217,7 @@ export function createMutationHook<TData, TArgs>(
     return useMutation({
       mutationFn: (args) => fetcher(...(Array.isArray(args) ? args : [args])),
       onSuccess: (...params) => {
-        // 🔄 Auto-Invalidation: Nach POST/PATCH/DELETE wird findAll() neu geladen
+        // Auto-Invalidation: Nach POST/PATCH/DELETE wird findAll() neu geladen
         invalidateKeys.forEach(k => queryClient.invalidateQueries({ queryKey: [k] }));
         if (options?.onSuccess) options.onSuccess(...params);
       },
@@ -1381,7 +1381,7 @@ const { data: presentations } = usePresentationFindAll();
 │    → Auto-Invalidation & Caching               │
 └────────────────────────────────────────────────┘
 
-ERGEBNIS: ✅ End-to-End typsicher + optimiert!
+ERGEBNIS:  End-to-End typsicher + optimiert!
 ```
 
 ---
@@ -1399,7 +1399,7 @@ createAdmin.mutate({
 ```
 
 **Backend:**
-1. `ValidationPipe` prüft: @IsEmail(), @MinLength(6) ✅
+1. `ValidationPipe` prüft: @IsEmail(), @MinLength(6) 
 2. `bcrypt.hash()` hasht Passwort (irreversibel)
 3. `adminService.findAll()` excludiert Passwort
 4. Response: `{ id: 1, name: "Jane", email: "jane@example.com" }`
@@ -1418,7 +1418,7 @@ createAdmin.mutate({
 export class CreateAdminDto {
   // ... alte Felder ...
   @IsString() @IsOptional()
-  department?: string; // ✨ NEU
+  department?: string; //  NEU
 }
 ```
 
@@ -1478,7 +1478,7 @@ curl -X POST http://localhost:3000/admin \
 
 ---
 
-## 📌 Zusammenfassung
+##  Zusammenfassung
 
 | Aspekt | Wie |
 |--------|-----|
