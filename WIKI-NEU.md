@@ -18,7 +18,7 @@
 7. [API-Dokumentation](#7-api-dokumentation)
 8. [Authentifizierung](#8-authentifizierung)
 9. [Setup & Entwicklung](#9-setup--entwicklung)
-10.[Lessonslearned](#10-lessons--learned)
+10 .[Lessonslearned](#10-lessons--learned)
 
 
 
