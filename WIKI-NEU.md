@@ -2733,6 +2733,8 @@ ab -n 1000 -c 50 https://yourdomain.tld/api/health
 
 # Lessons Learned — Confeed (technisch & organisatorisch)
 
+# Lessons Learned — Confeed (technisch & organisatorisch)
+
 Kurzfassung
 -----------
 Gutes API- und System-Design sowie klare Kapselung sparen später erheblich Zeit. Technische Fehler entstehen oft aus Missverständnissen; regelmäßige Abstimmung reduziert diese. Kleinere, häufige Commits und klare Aufgabenverteilung erhöhen Nachvollziehbarkeit.
@@ -2743,19 +2745,30 @@ Technisch — Was gut war
 - Kapselung & Struktur: Services, Controller und modulare Verantwortlichkeiten halfen, Fehlerquellen zu isolieren und Tests einfacher zu schreiben.
 - Automatisierung: Prisma-Migrations, generierte Hooks und Docker-Compose-Setups beschleunigten Entwicklung und reduzierten "Works-on-my-machine"-Probleme.
 - Sicherheit und Infrastruktur: HttpOnly JWT-Cookies, Backup- und Migration-Workflows sowie containerisierte Umgebungen haben die Stabilität erhöht.
+- React & Komponenten: React-basierte Entwicklung mit Komponenten machte das Projekt modular und effizienter. Die Verwendung von Komponenten erhöhte die Produktivität deutlich.
+- Hooks & Frontend-Backend-Integration: Umgang mit Hooks und saubere Verbindungen zwischen Frontend und Backend (automatisch generierte Hooks über OpenAPI) ermöglichten sichere, wartbare Integration.
+- Routing & Struktur: Ein gutes Routing-Setup (React Router) ermöglichte die saubere Verschachtelung von verschiedenen Pages und klare Navigation.
 
 Technisch — Herausforderungen
 -----------------------------
 - Aufwandsschätzung: Für einige vermeintlich kleine Features wurde der Zeitaufwand unterschätzt.
-- Hot-Reload/Volumes: Entwicklungs-Reload in Containern war nicht immer zuverlässig; `docker-compose up --build` half als Workaround.
-- Testing-Lücken: Frontend-E2E und umfassende Integrationstests waren unterrepräsentiert.
-- Das Testing wurde parellel zur Entwicklung der Web-App durchgeführt. Dieses Vorgehen bietete sich an, da wir direkt sehen konnten, wo Probleme auftraten und diese direkt zu beheben. (Mehr ein fortlaufender Prozess, als ein eigener Meilenmstein "Testing".)
+- Hot-Reload & Neubau: Bei Änderungen im Frontend & Backend musste das Projekt häufig neu gebaut werden. Entwicklungs-Reload in Containern war nicht immer zuverlässig; `docker-compose up --build` half als Workaround.
+- Testing-Lücken: Frontend-E2E und umfassende Integrationstests waren unterrepräsentiert. Das Testing wurde parallel zur Entwicklung durchgeführt — ein fortlaufender Prozess, der Probleme früh aufdeckte.
+- Fehlersuche: Kleine Fehler konnten längere Fehlersuche verursachen. Debugging war teilweise schwierig, insbesondere über mehrere Schichten hinweg (Frontend-Backend-Datenbank).
+- Codebase-Onboarding: Sich in die Codebase einzuarbeiten war schwierig. Neue Entwickler brauchten viel Zeit, um den Code zu verstehen und die Projekt-Conventions zu lernen.
+- Struktur-Änderungen: Änderungen an der Struktur (z. B. Sessions) erforderten Review aller Nutzungsstellen. Viele Seiten mussten kritisch betrachtet werden, um festzustellen, welche Funktionen hinzugefügt oder entfernt werden mussten. Dies führte zu erheblichem zusätzlichen Aufwand.
+- UI vs. Programmierung: Prozesse und Abläufe waren teilweise schwer zu modellieren. UI-Anforderungen waren optisch klar, aber programmtechnisch manchmal schwer umzusetzen; Workarounds waren nötig.
+- WindUI-Komponenten: Das Importieren von Komponenten aus WindUI war schwierig, da die Komponenten komplett statisch waren. Sie mussten grundlegend umgebaut werden, um sie für das Projekt nutzbar zu machen (Props, State-Management). Dies verursachte erhebliche zusätzliche Arbeit.
 
 Organisatorisch — Was gut war
 -----------------------------
 - Kleine Commits: Häufige, kleine Commits erwiesen sich als nachvollziehbarer und erleichterten Code-Reviews.
 - Iterative Kommunikation: Regelmäßige Standups und Retrospektiven verbesserten die Teamkoordination deutlich.
 - Rollenteilung: Klare Module/Features (Feature-Branches) reduzierten Merge-Konflikte und erlaubten paralleles Arbeiten.
+- Zusammenarbeit & Pair-Programming: Regelmäßige Treffen über Discord, Austausch über Code-Probleme und gelegentliches Pair-Programming verbesserten Vertrauen und gegenseitiges Lernen.
+- Technische Synchronisation: Programmierer blieben auf gleichem Stand und informierten sich gegenseitig über Änderungen und Herangehensweisen. Dies verhinderte Überraschungen bei Integrationen.
+- AI-Unterstützung: GitHub Copilot half beim Programmieren und machte gute Vorschläge — diese wurden aber immer kritisch auf Fehler überprüft.
+- Struktur & Rollen: Ein klar strukturiertes Team mit klaren Rollen und Aufgaben erleichterte die Arbeit erheblich.
 
 Organisatorisch — Herausforderungen
 ----------------------------------
@@ -2770,8 +2783,9 @@ Teamdynamik
 
 Fazit & Empfehlungen
 --------------------
-- Wir sind als Team gewachsen und haben viel gelernt — technisch und organisatorisch.
-- Für künftige Projekte empfehlen wir: API-First-Ansatz, kleine Commits, verpflichtende Code-Reviews, klare Schätzung/Planning-Sessions, regelmäßige Standups und automatisierte Tests/Migrations in die CI-Pipeline.
+- Wir sind als Team gewachsen und haben viel gelernt — technisch und organisatorisch. Alle Mitglieder haben sich weiterentwickelt und Überblick im Umgang mit größeren, längeren Projekten gewonnen.
+- Gute Vorplanung und detailliert strukturierte Abläufpläne ermöglichen deutlich einfachere Arbeit. Prozesse und Anforderungen müssen möglichst genau und exakt dokumentiert sein.
+- Für künftige Projekte empfehlen wir: API-First-Ansatz, kleine Commits, verpflichtende Code-Reviews, klare Schätzung/Planning-Sessions mit detaillierten Ablaufplänen, regelmäßige Standups, klar strukturierte Teams mit definierten Rollen und automatisierte Tests/Migrations in die CI-Pipeline.
 
 ---
 
