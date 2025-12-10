@@ -2741,7 +2741,7 @@ Organisatorisch — Was gut war
 Organisatorisch — Herausforderungen
 ----------------------------------
 - Unterschiedliche Erfahrungslevel: Unterschiedliche Kenntnisse im Team verlangten mehr Mentoring und abgestufte Aufgabenverteilung.
-- Aufteilung in Rechereche- bzw. Dokumentations- und Entwicklungteams aus Zeit und Entwicklungsgründen sinnvoll, doch die technischen Details und getroffen Entscheidungen der Entwickler immer zu durchdringen und sauber nieder zu schreiben, ist nicht einfach.
+- Aufteilung in Rechereche- bzw. Dokumentations- und Entwicklungteams aus Zeit- und Entwicklungsgründen sinnvoll, doch die technischen Details und getroffen Entscheidungen der Entwickler immer zu durchdringen und sauber nieder zu schreiben, ist nicht einfach.
 - Kommunikationsprobleme: Missverständnisse über Anforderungen führten zu Nacharbeit.
 - Zeitliche Abstimmung: Synchronisation von Terminen und ungleiche Arbeitsverteilung waren teilweise problematisch.
 
