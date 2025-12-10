@@ -1105,7 +1105,7 @@ ERGEBNIS: Backend-Änderungen → Hook-Regenerierung → Frontend automatisch ty
 
 Prisma-Modelle
 
-Admin
+### Admin
 ```prisma
 model Admin {
   id    Int     @id @default(autoincrement())
