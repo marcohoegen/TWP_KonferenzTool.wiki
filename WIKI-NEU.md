@@ -9,7 +9,7 @@
 
 ## Inhaltsverzeichnis
 
-1. [Projektüberblick](#projektüberblick)
+1. [Projektüberblick](#projektueberblick)
 2. [Architektur & Systemdesign](#architektur--systemdesign)
 3. [Backend-Architektur](#backend-architektur)
 4. [Frontend-Architektur](#frontend-architektur)
@@ -17,8 +17,9 @@
 6. [API-Dokumentation](#api-dokumentation)
 7. [Authentifizierung](#authentifizierung)
 8. [Setup & Entwicklung](#setup--entwicklung)
-9. [Technische Entscheidung](#Technische-Entscheidung) 
+9. [Technische Entscheidung](#technische-entscheidung)
 10. [Lessons Learned](#lessons-learned)
+
 
 
 
