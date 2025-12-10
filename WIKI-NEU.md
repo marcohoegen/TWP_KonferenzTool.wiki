@@ -2733,8 +2733,6 @@ ab -n 1000 -c 50 https://yourdomain.tld/api/health
 
 # Lessons Learned — Confeed (technisch & organisatorisch)
 
-# Lessons Learned — Confeed (technisch & organisatorisch)
-
 Kurzfassung
 -----------
 Gutes API- und System-Design sowie klare Kapselung sparen später erheblich Zeit. Technische Fehler entstehen oft aus Missverständnissen; regelmäßige Abstimmung reduziert diese. Kleinere, häufige Commits und klare Aufgabenverteilung erhöhen Nachvollziehbarkeit.
