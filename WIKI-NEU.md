@@ -2723,7 +2723,6 @@ Technisch — Herausforderungen
 - Hot-Reload & Neubau: Bei Änderungen im Frontend & Backend musste das Projekt häufig neu gebaut werden. Entwicklungs-Reload in Containern war nicht immer zuverlässig; `docker-compose up --build` half als Workaround.
 - Testing-Lücken: Frontend-E2E und umfassende Integrationstests waren unterrepräsentiert. Das Testing wurde parallel zur Entwicklung durchgeführt — ein fortlaufender Prozess, der Probleme früh aufdeckte.
 - Fehlersuche: Kleine Fehler konnten längere Fehlersuche verursachen. Debugging war teilweise schwierig, insbesondere über mehrere Schichten hinweg (Frontend-Backend-Datenbank).
-- Codebase-Onboarding: Sich in die Codebase einzuarbeiten war schwierig. Neue Entwickler brauchten viel Zeit, um den Code zu verstehen und die Projekt-Conventions zu lernen.
 - Struktur-Änderungen: Änderungen an der Struktur (z. B. Sessions) erforderten Review aller Nutzungsstellen. Viele Seiten mussten kritisch betrachtet werden, um festzustellen, welche Funktionen hinzugefügt oder entfernt werden mussten. Dies führte zu erheblichem zusätzlichen Aufwand.
 - UI vs. Programmierung: Prozesse und Abläufe waren teilweise schwer zu modellieren. UI-Anforderungen waren optisch klar, aber programmtechnisch manchmal schwer umzusetzen; Workarounds waren nötig.
 - WindUI-Komponenten: Das Importieren von Komponenten aus WindUI war schwierig, da die Komponenten komplett statisch waren. Sie mussten grundlegend umgebaut werden, um sie für das Projekt nutzbar zu machen (Props, State-Management). Dies verursachte erhebliche zusätzliche Arbeit.
