@@ -18,7 +18,7 @@
 7. [API-Dokumentation](#7-api-dokumentation)
 8. [Authentifizierung](#8-authentifizierung)
 9. [Setup & Entwicklung](#9-setup--entwicklung)
-10. [Lessonslearned](#10-lessons--learned)
+10.[Lessonslearned](#10-lessons--learned)
 
 
 
@@ -1272,7 +1272,7 @@ export default function CRUDPanel({ config }: CRUDPanelProps) {
     // Mutation wird aufgerufen (typsicher!)
     createMutation.mutate(formData, {
       onSuccess: () => {
-        // 🔄 Auto-Invalidation: findAll() wird automatisch neu geladen!
+        // Auto-Invalidation: findAll() wird automatisch neu geladen!
         console.log("Item erstellt & Liste aktualisiert");
       },
       onError: (err) => console.error(err),
@@ -1491,7 +1491,7 @@ curl -X POST http://localhost:3000/admin \
 
 ---
 
-## 5. End-to-End Typensicherungsfluss
+## 10. End-to-End Typensicherungsfluss
 
 ```
 ┌─────────────────────────────────────────────────────────────────┐
