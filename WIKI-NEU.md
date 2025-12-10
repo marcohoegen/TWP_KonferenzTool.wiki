@@ -42,7 +42,7 @@ Die Veranstaltungsleitung oder der Professor loggt sich über den Account ein un
 | Nutzeranmeldung             | Teilnehmende melden sich an, bevor sie Feedback abgeben können               |
 | QR-Code-Zugang              | Schneller Zugang zum Formular durch Scannen eines QR-Codes                   |
 | Bewertungsformular          | Bereiche: Design, Inhalt, Präsentation                                       |
-| Bewertungsskalen            | Skala von 1 - 5 + optionales Kommentarfeld                                     |
+| Bewertungsskalen            | Skala von 1 - 5 + optionales Kommentarfeld                                   |
 | Datenschutz                 | Speicherung persönlicher Daten nur für Login, Feedback selbst ohne Klarnamen |
 | Admin-Login                 | Admin meldet sich über ein eigenes Konto im System an                        |
 | Dashboard                   | Ergebnisse werden übersichtlich in Diagrammen dargestellt                    |
@@ -1260,10 +1260,10 @@ export const adminConfig = {
 
 ```tsx
 export default function CRUDPanel({ config }: CRUDPanelProps) {
-  // ✅ Query Hook: Typsichere Daten mit isLoading, error
+  // Query Hook: Typsichere Daten mit isLoading, error
   const { data: items, isLoading } = config.useFindAll();
 
-  // ✅ Mutation Hooks
+  // Mutation Hooks
   const createMutation = config.useCreate();
   const updateMutation = config.useUpdate();
   const removeMutation = config.useRemove();
@@ -1308,11 +1308,11 @@ export default function CRUDPanel({ config }: CRUDPanelProps) {
 ### Auto-Invalidation nach Mutations
 
 ```typescript
-// ❌ Ohne Invalidation: UI zeigt alte Daten
+// **Ohne** Invalidation: UI zeigt alte Daten
 createMutation.mutate(newAdmin);
 // Nutzer sieht Item nicht sofort in der Liste!
 
-// ✅ Mit Auto-Invalidation: UI aktualisiert sich sofort
+// **Mit** Auto-Invalidation: UI aktualisiert sich sofort
 // Hooks generieren automatisch:
 createMutationHook(key, fetcher, ['AdminService.findAll'])
 // → Nach erfolgreichem POST wird findAll() neu geladen
@@ -1438,7 +1438,7 @@ createAdmin.mutate({
 });
 ```
 
-**❌ Ohne Hook-Generierung:**
+** **Ohne** Hook-Generierung:**
 - Manueller Axios Code
 - Keine Typensicherheit
 - Frontend-Änderungen nach Backend-Update vergessen
