@@ -181,6 +181,7 @@ const admin = await this.prisma.admin.findMany({
 - **Docker-Support**: Einfach containerisierbar mit `postgres:16` Image
 - **Open Source**: Keine Lizenzkosten, volle Kontrolle
 - **Team-Standard**: PostgreSQL ist in der Industrie weit verbreitet
+- **Expertise: Bereits Erfahrung mit PostgreSQL als Datenbank. Einfache Einarbeitung.
 
 ---
 
